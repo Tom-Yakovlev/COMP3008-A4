@@ -10,7 +10,6 @@ import {
 
 import {
     parkingLocations,
-    getParkingLocation,
     parkingLots,
     getParkingLot
 } from "./parkingData.js";
@@ -25,11 +24,9 @@ import {
 import {
     getOttawaNow,
     timeToMinutes,
-    minutesToTime,
     formatTime,
     formatCurrency,
     formatDuration,
-    getVisitorAvailability,
     getEndTimeLimits,
     getDefaultEndTime,
     calculateParkingQuote
@@ -161,7 +158,6 @@ const chooseComparedLotButton =
 const compareAnotherLotButton =
     document.getElementById("compare-another-lot-button");
 
-// TODO: reusable references for populating either information panel
 const primaryPanelFields = {
     badge: lotInfoBadge,
     title: lotInfoTitle,
@@ -192,7 +188,6 @@ const comparisonPanelFields = {
 
 
 let lastSelectedMarker = null;
-let lastComparedMarker = null;
 let comparisonBaseLotId = null;
 let comparisonSecondLotId = null;
 let isSelectingComparisonLot = false;    
@@ -746,8 +741,6 @@ function startLotComparison(baseLotId = appState.selectedParkingLotId) {
 
     comparisonLotActionStatus.textContent = "";
 
-    lastComparedMarker = null;
-
     comparisonPromptText.textContent =
         `Select a different parking lot to compare with ${baseLot.id}.`;
 
@@ -808,8 +801,6 @@ function selectParkingLot(lotId, marker) {
 
         comparisonLotInfoPanel.hidden = false;
 
-        lastComparedMarker = marker;
-
         isSelectingComparisonLot = false;
 
         comparisonPrompt.hidden = true;
@@ -863,8 +854,6 @@ function selectParkingLot(lotId, marker) {
 
     lastSelectedMarker = marker;
 
-    lastComparedMarker = null;
-
     lotInfoPanel.hidden = false;
 
     mapViewport.classList.add("has-open-panel");
@@ -884,7 +873,6 @@ function closeLotInformation() { // close both
     comparisonBaseLotId = null;
     comparisonSecondLotId = null;
     isSelectingComparisonLot = false;
-    lastComparedMarker = null;
 
     mapViewport.classList.remove(
         "has-open-panel",
@@ -903,7 +891,6 @@ function closeComparisonLotInformation() {
 
     comparisonLotInfoPanel.hidden = true;
     comparisonSecondLotId = null;
-    lastComparedMarker = null;
 
     mapViewport.classList.remove(
         "has-comparison-panels"
@@ -1362,7 +1349,6 @@ homeForm.addEventListener("submit", function(event) {
     isSelectingComparisonLot = false;
 
     lastSelectedMarker = null;
-    lastComparedMarker = null;
 
     mapViewport.classList.remove(
         "has-open-panel",
@@ -1420,7 +1406,6 @@ function showHome() {
     isSelectingComparisonLot = false;
 
     lastSelectedMarker = null;
-    lastComparedMarker = null;
 
     mapViewport.classList.remove(
         "has-open-panel",

@@ -6,12 +6,6 @@ export const parkingLocations = [
     }
 ];
 
-export function getParkingLocation(locationId) {
-    return parkingLocations.find(
-        location => location.id === locationId
-    );
-}
-
 export const parkingLots = [
 
     {
