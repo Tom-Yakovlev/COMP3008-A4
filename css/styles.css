@@ -1,0 +1,334 @@
+/* General reset and base styles */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: white;
+    color: #171717;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.app-shell {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0 auto;
+
+    display: flex;
+    flex-direction: column;
+
+    background-color: white;
+}
+
+
+/* nav header */
+
+.app-header {
+    height: 56px;
+    flex: 0 0 56px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 10px;
+    background-color: #DADADA;
+
+    position: relative;
+    z-index: 5;
+}
+
+.menu-toggle {
+    width: 44px;
+    height: 44px;
+
+    border: none;
+    border-radius: 12px;
+
+    background-color: white;
+    color: #111;
+
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.menu-toggle:hover {
+    background-color: #F2F2F2;
+}
+
+.menu-toggle:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #245D9C;
+    outline-offset: 3px;
+}
+
+.app-menu {
+    position: absolute;
+    top: 54px;
+    left: 10px;
+
+    min-width: 150px;
+
+    padding: 8px;
+    border-radius: 10px;
+
+    background-color: white;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+}
+
+.app-menu button {
+    width: 100%;
+    padding: 12px;
+
+    border: none;
+    border-radius: 6px;
+
+    background: white;
+    text-align: left;
+
+    cursor: pointer;
+}
+
+
+/* Home page layout*/
+
+.view-home {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.top-spacer,
+.bottom-spacer {
+    height: clamp(100px, 18vh, 150px);
+    flex: 0 0 clamp(100px, 18vh, 150px);
+}
+
+.top-spacer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 20px;
+}
+
+.home-logo {
+    display: block;
+    max-width: 85%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.home-panel {
+    flex: 1;
+    min-height: 470px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 40px 24px;
+
+    background-color: #E7E7E7;
+}
+
+.home-content {
+    width: 100%;
+    max-width: 330px;
+}
+
+
+
+.home-heading {
+    margin: 0 0 22px;
+
+    color: #858585;
+
+    font-size: 19px;
+    font-weight: 700;
+}
+
+/* form styling */
+
+#home-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-field label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+}
+
+.form-field input,
+.form-field select {
+    width: 100%;
+    min-height: 48px;
+
+    padding: 0 14px;
+
+    border: 2px solid #898989;
+    border-radius: 12px;
+
+    background-color: white;
+    color: #171717;
+
+    font-family: inherit;
+    font-size: 16px;
+}
+
+.form-field input::placeholder {
+    color: #777;
+    opacity: 1;
+}
+
+.form-field select {
+    cursor: pointer;
+}
+
+
+/* validation messages */
+
+.field-error {
+    min-height: 0;
+    margin: 0;
+
+    color: #A00000;
+    font-size: 13px;
+}
+
+.field-error:not(:empty) {
+    margin-top: 2px;
+}
+
+
+/* primary button */
+
+.primary-button {
+    min-height: 56px;
+    width: 100%;
+
+    max-width: 250px;
+    align-self: center;
+
+    margin-top: 12px;
+    padding: 12px 18px;
+
+    border: none;
+    border-radius: 999px;
+
+    background-color: #80ADAE;
+    color: white;
+
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.primary-button:hover {
+    background-color: #66999A;
+}
+
+.primary-button:active {
+    transform: scale(0.98);
+}
+
+.form-status {
+    min-height: 20px;
+    margin: 0;
+
+    text-align: center;
+    font-size: 13px;
+    color: #444;
+}
+
+
+/* ==============================
+   TEMPORARY MAP PLACEHOLDER
+============================== */
+
+.parking-map-view {
+    flex: 1;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 28px;
+
+    background-color: #E7E7E7;
+}
+
+.map-placeholder {
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+}
+
+.map-placeholder h2 {
+    color: #8B0000;
+}
+
+.secondary-button {
+    min-height: 44px;
+    padding: 10px 22px;
+
+    border: 1px solid #777;
+    border-radius: 999px;
+
+    background-color: white;
+    color: #171717;
+
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.development-note {
+    margin-top: 30px;
+    color: #666;
+    font-size: 12px;
+}
+
+
+/* Small screen adjustments */
+
+@media (max-height: 700px) {
+
+    .top-spacer,
+    .bottom-spacer {
+        height: 55px;
+        flex-basis: 55px;
+    }
+
+    .home-panel {
+        min-height: 430px;
+        padding-top: 25px;
+        padding-bottom: 25px;
+    }
+
+    #home-form {
+        gap: 10px;
+    }
+}

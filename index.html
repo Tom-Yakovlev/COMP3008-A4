@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="HotSpotMobile parking application">
+    <title>HotSpotMobile</title>
+
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+
+<body>
+
+    <main class="app-shell">
+
+        <header class="app-header">
+
+            <button
+                type="button"
+                id="menu-toggle"
+                class="menu-toggle"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="app-menu"
+            >
+                <span aria-hidden="true">☰</span>
+            </button>
+
+            <nav id="app-menu" class="app-menu" hidden>
+                <button type="button" id="menu-home">
+                    Home
+                </button>
+            </nav>
+
+        </header>
+
+
+        <section id="home-view" class="view-home">
+
+            <div class="top-spacer">
+                <img
+                    src="./assets/images/HotSpot_title.png"
+                    alt="HotSpotMobile"
+                    class="home-logo"
+                >
+            </div>
+
+            <section class="home-panel">
+
+                <div class="home-content">
+
+                    <h1 class="home-heading">I'm Driving:</h1>
+
+                    <form id="home-form" novalidate>
+
+                        <div class="form-field">
+
+                            <label for="license-plate">
+                                License Plate
+                            </label>
+
+                            <input
+                                type="text"
+                                id="license-plate"
+                                name="licensePlate"
+                                placeholder="e.g. ABCD123"
+                                maxlength="12"
+                                autocomplete="off"
+                                required
+                                aria-describedby="plate-error"
+                            >
+
+                            <p
+                                id="plate-error"
+                                class="field-error"
+                            ></p>
+
+                        </div>
+
+
+                        <div class="form-field">
+
+                            <label for="vehicle-model">
+                                Make and Model
+                            </label>
+
+                            <input
+                                type="text"
+                                id="vehicle-model"
+                                name="vehicleModel"
+                                placeholder="e.g. Honda Civic"
+                                maxlength="50"
+                                required
+                                aria-describedby="model-error"
+                            >
+
+                            <p
+                                id="model-error"
+                                class="field-error"
+                            ></p>
+
+                        </div>
+
+
+                        <div class="form-field">
+
+                            <label for="parking-location">
+                                Parking Location
+                            </label>
+
+                            <select
+                                id="parking-location"
+                                name="parkingLocation"
+                                required
+                                aria-describedby="location-error"
+                            >
+                                <option value="">
+                                    Select a location
+                                </option>
+                            </select>
+
+                            <p
+                                id="location-error"
+                                class="field-error"
+                            ></p>
+
+                        </div>
+
+
+                        <button
+                            type="submit"
+                            id="find-parking-button"
+                            class="primary-button"
+                        >
+                            Find Available Parking
+                        </button>
+
+                        <p
+                            id="form-status"
+                            class="form-status"
+                            role="status"
+                            aria-live="polite"
+                        ></p>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+            <div class="bottom-spacer" aria-hidden="true"></div>
+
+        </section>
+
+
+        <!-- temp placeholder. TODO: Replace with actual map implementation -->
+
+        <section
+            id="parking-map-view"
+            class="parking-map-view"
+            aria-labelledby="parking-map-heading"
+            hidden
+        >
+
+            <div class="map-placeholder">
+
+                <h2 id="parking-map-heading" tabindex="-1">
+                    Parking Map
+                </h2>
+
+                <p>
+                    Your vehicle and parking location have been selected.
+                </p>
+
+                <p id="map-vehicle-summary"></p>
+
+                <p id="map-location-summary"></p>
+
+                <p
+                    id="map-storage-status"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+                <button
+                    type="button"
+                    id="back-home-button"
+                    class="secondary-button"
+                >
+                    Back to Home
+                </button>
+
+                <p class="development-note">
+                    Temporary development placeholder.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script type="module" src="./js/app.js"></script>
+
+</body>
+</html>
