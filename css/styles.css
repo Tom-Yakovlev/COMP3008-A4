@@ -1459,3 +1459,120 @@ select:focus-visible {
 .map-viewport.is-dragging #parking-map-svg {
     cursor: grabbing;
 }
+
+
+/* parking lot comparrison */
+
+.comparison-prompt {
+
+    position: absolute;
+
+    top: 12px;
+    left: 12px;
+    right: 90px;
+
+    z-index: 4;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    padding: 10px 12px;
+
+    border-radius: 9px;
+
+    background-color: white;
+    color: #222222;
+
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+
+}
+
+.comparison-prompt p {
+
+    margin: 0;
+
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+
+}
+
+.comparison-prompt button {
+
+    flex-shrink: 0;
+
+    min-height: 36px;
+
+    padding: 6px 12px;
+
+    border: none;
+    border-radius: 6px;
+
+    background-color: #EEEEEE;
+    color: #333333;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+}
+
+.comparison-prompt button:hover {
+
+    background-color: #DDDDDD;
+
+}
+
+
+/* Make the original panel more compact while
+   the user is choosing a second parking lot */
+.map-viewport.is-selecting-comparison .lot-info-panel {
+
+    height: min(220px, 34vh);
+
+}
+
+
+/* Stack the two information panels when
+   a comparison has been made */
+.map-viewport.has-comparison-panels #lot-info-panel {
+
+    height: calc(50% - 18px);
+
+}
+
+
+/* Second panel sits above the original panel */
+.comparison-lot-panel {
+
+    bottom: calc(50% + 6px);
+
+    height: calc(50% - 18px);
+
+    z-index: 4;
+
+}
+
+
+/* Highlight the second selected parking marker
+   with a different colour from the first */
+.parking-marker.is-comparison-selected .marker-dot {
+
+    fill: #F0D5A2;
+
+    stroke: #806028;
+
+    stroke-width: 8;
+
+}
+
+.parking-marker.is-comparison-selected .marker-label {
+
+    fill: #222222;
+
+}

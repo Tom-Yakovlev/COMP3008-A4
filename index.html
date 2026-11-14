@@ -232,6 +232,24 @@
 
                 </div>
 
+                <div
+                    id="comparison-prompt"
+                    class="comparison-prompt"
+                    role="status"
+                    aria-live="polite"
+                    hidden
+                >
+                    <p id="comparison-prompt-text">
+                        Select a different parking lot to compare.
+                    </p>
+
+                    <button
+                        type="button"
+                        id="cancel-comparison-button"
+                    >
+                        Cancel
+                    </button>
+                </div>
 
                 <p
                     id="map-storage-status"
@@ -357,6 +375,129 @@
                             class="compare-lots-button"
                         >
                             Compare
+                        </button>
+
+                    </div>
+
+                </section>
+
+                <!-- Comparison Parking Lot Information Panel -->
+                <section
+                    id="comparison-lot-info-panel"
+                    class="lot-info-panel comparison-lot-panel"
+                    aria-labelledby="comparison-lot-info-title"
+                    hidden
+                >
+
+                    <div class="lot-info-content">
+
+                        <div class="lot-info-header">
+
+                            <div class="lot-title-group">
+
+                                <span
+                                    id="comparison-lot-info-badge"
+                                    class="lot-info-badge"
+                                    aria-hidden="true"
+                                >
+                                    P7
+                                </span>
+
+                                <h2 id="comparison-lot-info-title">
+                                    Comparison Parking Lot
+                                </h2>
+
+                            </div>
+
+                            <button
+                                type="button"
+                                id="close-comparison-lot-info"
+                                class="close-lot-info"
+                                aria-label="Close comparison parking lot information"
+                            >
+                                ×
+                            </button>
+
+                        </div>
+
+                        <div class="lot-occupancy">
+
+                            <p
+                                id="comparison-occupancy-text"
+                                class="occupancy-text"
+                            >
+                                Occupancy information unavailable.
+                            </p>
+
+                            <div
+                                id="comparison-occupancy-bar"
+                                class="occupancy-bar"
+                                role="progressbar"
+                                aria-label="Comparison parking lot occupancy"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                                aria-valuenow="0"
+                                hidden
+                            >
+
+                                <div
+                                    id="comparison-occupancy-fill"
+                                    class="occupancy-fill"
+                                ></div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="lot-info-details">
+
+                            <p>
+                                <strong>Hourly Rate:</strong>
+                                <span id="comparison-lot-hourly-rate"></span>
+                            </p>
+
+                            <p>
+                                <strong>Visitor Parking Hours:</strong>
+                                <span id="comparison-lot-visitor-hours"></span>
+                            </p>
+
+                            <p id="comparison-permit-hours-row" hidden>
+                                <strong>Permit Parking Hours:</strong>
+                                <span id="comparison-lot-permit-hours"></span>
+                            </p>
+
+                            <p id="comparison-max-charge-row" hidden>
+                                <strong>Max Charge:</strong>
+                                <span id="comparison-lot-max-charge"></span>
+                            </p>
+
+                        </div>
+
+                        <p
+                            id="comparison-lot-action-status"
+                            class="lot-action-status"
+                            role="status"
+                            aria-live="polite"
+                        ></p>
+
+                    </div>
+
+                    <div class="lot-info-actions">
+
+                        <button
+                            type="button"
+                            id="choose-compared-lot-button"
+                            class="choose-lot-button"
+                        >
+                            Choose Lot
+                        </button>
+
+                        <button
+                            type="button"
+                            id="compare-another-lot-button"
+                            class="compare-lots-button"
+                        >
+                            Compare another <!-- or just "Compare", idk? we want to be clear to the user -->
                         </button>
 
                     </div>

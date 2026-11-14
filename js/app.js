@@ -109,12 +109,93 @@ const lotActionStatus =
 const closeLotInfoButton =
     document.getElementById("close-lot-info");
 
+
 const chooseLotButton =
     document.getElementById("choose-lot-button");
 const compareLotsButton =
     document.getElementById("compare-lots-button");
 
+
+/* Comparison prompt elements
+// Lot of variables... sorry. But - I think they will let us remember which lot is the original selection
+// and which lot is being compared against it
+*/
+const comparisonPrompt =
+    document.getElementById("comparison-prompt");
+const comparisonPromptText =
+    document.getElementById("comparison-prompt-text");
+const cancelComparisonButton =
+    document.getElementById("cancel-comparison-button");
+
+// Comparison information panel elements
+const comparisonLotInfoPanel =
+    document.getElementById("comparison-lot-info-panel");
+const comparisonLotBadge =
+    document.getElementById("comparison-lot-info-badge");
+const comparisonLotTitle =
+    document.getElementById("comparison-lot-info-title");
+const comparisonOccupancyText =
+    document.getElementById("comparison-occupancy-text");
+const comparisonOccupancyBar =
+    document.getElementById("comparison-occupancy-bar");
+const comparisonOccupancyFill =
+    document.getElementById("comparison-occupancy-fill");
+const comparisonHourlyRate =
+    document.getElementById("comparison-lot-hourly-rate");
+const comparisonVisitorHours =
+    document.getElementById("comparison-lot-visitor-hours");
+const comparisonPermitHoursRow =
+    document.getElementById("comparison-permit-hours-row");
+const comparisonPermitHours =
+    document.getElementById("comparison-lot-permit-hours");
+const comparisonMaxChargeRow =
+    document.getElementById("comparison-max-charge-row");
+const comparisonMaxCharge =
+    document.getElementById("comparison-lot-max-charge");
+const comparisonLotActionStatus =
+    document.getElementById("comparison-lot-action-status");
+const closeComparisonLotInfoButton =
+    document.getElementById("close-comparison-lot-info");
+const chooseComparedLotButton =
+    document.getElementById("choose-compared-lot-button");
+const compareAnotherLotButton =
+    document.getElementById("compare-another-lot-button");
+
+// TODO: reusable references for populating either information panel
+const primaryPanelFields = {
+    badge: lotInfoBadge,
+    title: lotInfoTitle,
+    occupancyText: occupancyText,
+    occupancyBar: occupancyBar,
+    occupancyFill: occupancyFill,
+    hourlyRate: hourlyRate,
+    visitorHours: visitorHours,
+    permitHoursRow: permitHoursRow,
+    permitHours: permitHours,
+    maxChargeRow: maxChargeRow,
+    maxCharge: maxCharge
+};
+
+const comparisonPanelFields = {
+    badge: comparisonLotBadge,
+    title: comparisonLotTitle,
+    occupancyText: comparisonOccupancyText,
+    occupancyBar: comparisonOccupancyBar,
+    occupancyFill: comparisonOccupancyFill,
+    hourlyRate: comparisonHourlyRate,
+    visitorHours: comparisonVisitorHours,
+    permitHoursRow: comparisonPermitHoursRow,
+    permitHours: comparisonPermitHours,
+    maxChargeRow: comparisonMaxChargeRow,
+    maxCharge: comparisonMaxCharge
+};
+
+
 let lastSelectedMarker = null;
+let lastComparedMarker = null;
+let comparisonBaseLotId = null;
+let comparisonSecondLotId = null;
+let isSelectingComparisonLot = false;    
 
 const MAP_WIDTH = 1150;
 const MAP_HEIGHT = 2100;
@@ -127,14 +208,11 @@ let mapPanY = 0;
 let mapDragState = null;
 let suppressNextMapClick = false;
 
-
 const menuToggle = document.getElementById("menu-toggle");
 const appMenu = document.getElementById("app-menu");
 const menuHome = document.getElementById("menu-home");
 
-
 // Set Time View elements
-
 const setTimeView =
     document.getElementById("set-time-view");
 const chosenVehicle =
@@ -180,7 +258,6 @@ const confirmPaymentButton =
 
 
 // Dialog elements
-
 const paymentConfirmationDialog =
     document.getElementById("payment-confirmation-dialog");
 const paymentConfirmationSummary =
@@ -207,19 +284,15 @@ if (walletLoadResult.ok) {
 
 
 // generate parking lot markers on the map
-
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
-
 function createSvgElement(tagName, attributes) {
     const element = document.createElementNS(
         SVG_NAMESPACE,
         tagName
     );
-
     Object.entries(attributes).forEach(([name, value]) => {
         element.setAttribute(name, value);
     });
-
     return element;
 }
 
@@ -539,117 +612,249 @@ function renderParkingMarkers() {
 }
 
 
-function selectParkingLot(lotId, marker) {
+// One function to rule them all, and in the darkness - bind them!!! >:D
+// populates EITHER parking lot information panel; original and the comparrison.
+function populateLotInformation(lot, fields) {
 
+    fields.badge.textContent = lot.id;
+
+    fields.title.textContent = lot.name
+        ? `${lot.id} (${lot.name})`
+        : lot.id;
+
+    if (
+        Number.isFinite(lot.occupiedSpaces) &&
+        Number.isFinite(lot.totalSpaces) &&
+        lot.totalSpaces > 0
+    ) {
+        const occupancyPercentage = Math.min(
+            100,
+            Math.max(
+                0,
+                (lot.occupiedSpaces / lot.totalSpaces) * 100
+            )
+        );
+        fields.occupancyText.textContent =
+            `${lot.occupiedSpaces} out of ` +
+            `${lot.totalSpaces} spaces occupied`;
+        fields.occupancyBar.hidden = false;
+        fields.occupancyBar.setAttribute(
+            "aria-valuenow",
+            occupancyPercentage.toFixed(1)
+        );
+        fields.occupancyFill.style.width =
+            `${occupancyPercentage}%`;
+
+    } else {
+        fields.occupancyText.textContent =
+            "Occupancy information not available.";
+        fields.occupancyBar.hidden = true;
+        fields.occupancyFill.style.width = "0%";
+    }
+
+    fields.hourlyRate.textContent =
+        Number.isFinite(lot.hourlyRate)
+            ? `$${lot.hourlyRate.toFixed(2)}/hour`
+            : "Not provided";
+
+    fields.visitorHours.textContent =
+        lot.visitorHours || "Not provided";
+
+    if (lot.permitHours) {
+        fields.permitHours.textContent =
+            lot.permitHours;
+        fields.permitHoursRow.hidden = false;
+
+    } else {
+        fields.permitHours.textContent = "";
+        fields.permitHoursRow.hidden = true;
+    }
+
+    if (Number.isFinite(lot.maxSessionCharge)) {
+        fields.maxCharge.textContent =
+            new Intl.NumberFormat("en-CA", {
+                style: "currency",
+                currency: "CAD"
+            }).format(lot.maxSessionCharge);
+        fields.maxChargeRow.hidden = false;
+
+    } else {
+        fields.maxCharge.textContent = "";
+        fields.maxChargeRow.hidden = true;
+    }
+}
+
+
+function getParkingMarker(lotId) {
+    return Array.from(
+        parkingMarkersGroup.querySelectorAll(".parking-marker")
+    ).find(marker => marker.dataset.lotId === lotId) || null;
+}
+
+
+function updateParkingMarkerSelection() {
+    const primaryLotId =
+        appState.selectedParkingLotId;
+
+    parkingMarkersGroup
+        .querySelectorAll(".parking-marker")
+        .forEach(marker => {
+            const isPrimaryLot =
+                marker.dataset.lotId === primaryLotId;
+            const isComparisonLot =
+                marker.dataset.lotId === comparisonSecondLotId;
+           
+                marker.classList.toggle(
+                "is-selected",
+                isPrimaryLot
+            );
+
+            marker.classList.toggle(
+                "is-comparison-selected",
+                isComparisonLot
+            );
+
+            marker.setAttribute(
+                "aria-pressed",
+                String(isPrimaryLot || isComparisonLot)
+            );
+        });
+}
+
+function startLotComparison(baseLotId = appState.selectedParkingLotId) {
+    const baseLot = getParkingLot(baseLotId);
+
+    if (!baseLot) {
+        return;
+    }
+
+    comparisonBaseLotId = baseLot.id;
+    updateSelectedParkingLot(baseLot.id);
+    comparisonSecondLotId = null;
+
+    populateLotInformation(
+        baseLot,
+        primaryPanelFields
+    );
+
+    chooseLotButton.textContent =
+        `Choose ${baseLot.id}`;
+
+    lotActionStatus.textContent = "";
+
+    comparisonLotInfoPanel.hidden = true;
+
+    comparisonLotActionStatus.textContent = "";
+
+    lastComparedMarker = null;
+
+    comparisonPromptText.textContent =
+        `Select a different parking lot to compare with ${baseLot.id}.`;
+
+    comparisonPrompt.hidden = false;
+
+    isSelectingComparisonLot = true;
+
+    mapViewport.classList.remove(
+        "has-open-panel",
+        "has-comparison-panels"
+    );
+
+    mapViewport.classList.add(
+        "is-selecting-comparison"
+    );
+
+    updateParkingMarkerSelection();
+
+    lastSelectedMarker = getParkingMarker(baseLot.id);
+
+    const firstAlternativeMarker = Array.from(
+        parkingMarkersGroup.querySelectorAll(".parking-marker")
+    ).find(marker => marker.dataset.lotId !== baseLot.id);
+
+    if (firstAlternativeMarker) {
+        firstAlternativeMarker.focus();
+    }
+}
+
+
+function selectParkingLot(lotId, marker) {
     const selectedLot = getParkingLot(lotId);
 
     if (!selectedLot) {
         return;
     }
 
+    // ---COMPARISON MODE---
+
+    if (isSelectingComparisonLot) {
+        if (lotId === comparisonBaseLotId) {
+            comparisonPromptText.textContent =
+                `${lotId} is already selected. Please choose a different lot.`;
+            return;
+        }
+
+        comparisonSecondLotId = lotId;
+
+        populateLotInformation(
+            selectedLot,
+            comparisonPanelFields
+        );
+
+        chooseComparedLotButton.textContent =
+            `Choose ${selectedLot.id}`;
+
+        comparisonLotActionStatus.textContent = "";
+
+        comparisonLotInfoPanel.hidden = false;
+
+        lastComparedMarker = marker;
+
+        isSelectingComparisonLot = false;
+
+        comparisonPrompt.hidden = true;
+
+        mapViewport.classList.remove(
+            "is-selecting-comparison"
+        );
+
+        mapViewport.classList.add(
+            "has-comparison-panels",
+            "has-open-panel"
+        );
+
+        updateParkingMarkerSelection();
+
+        closeComparisonLotInfoButton.focus();
+
+        return;
+    }
+
+
+    // ---SINGLE-LOT SELECTION---
+
+    comparisonBaseLotId = lotId;
+
+    comparisonSecondLotId = null;
+
+    isSelectingComparisonLot = false;
+
+    comparisonLotInfoPanel.hidden = true;
+
+    comparisonPrompt.hidden = true;
+
+    mapViewport.classList.remove(
+        "is-selecting-comparison",
+        "has-comparison-panels"
+    );
+
+
     updateSelectedParkingLot(lotId);
 
-    const markers =
-        parkingMarkersGroup.querySelectorAll(".parking-marker");
-
-    markers.forEach(currentMarker => {
-
-        const isSelected =
-            currentMarker.dataset.lotId === lotId;
-
-        currentMarker.classList.toggle(
-            "is-selected",
-            isSelected
-        );
-
-        currentMarker.setAttribute(
-            "aria-pressed",
-            String(isSelected)
-        );
-
-    });
-
-    lotInfoBadge.textContent = selectedLot.id;
-
-    lotInfoTitle.textContent = selectedLot.name
-        ? `${selectedLot.id} (${selectedLot.name})`
-        : selectedLot.id;
-
-    if (
-        Number.isFinite(selectedLot.occupiedSpaces) &&
-        Number.isFinite(selectedLot.totalSpaces) &&
-        selectedLot.totalSpaces > 0
-    ) {
-
-        const occupancyPercentage = Math.min(
-            100,
-            Math.max(
-                0,
-                (selectedLot.occupiedSpaces /
-                    selectedLot.totalSpaces) * 100
-            )
-        );
-
-        occupancyText.textContent =
-            `${selectedLot.occupiedSpaces} out of ` +
-            `${selectedLot.totalSpaces} spaces occupied`;
-
-        occupancyBar.hidden = false;
-
-        occupancyBar.setAttribute(
-            "aria-valuenow",
-            occupancyPercentage.toFixed(1)
-        );
-
-        occupancyFill.style.width =
-            `${occupancyPercentage}%`;
-
-    } else {
-
-        occupancyText.textContent =
-            "Occupancy information not available.";
-
-        occupancyBar.hidden = true;
-
-        occupancyFill.style.width = "0%";
-
-    }
-
-    hourlyRate.textContent =
-        Number.isFinite(selectedLot.hourlyRate)
-            ? `$${selectedLot.hourlyRate.toFixed(2)}/hour`
-            : "Not provided";
-
-    visitorHours.textContent =
-        selectedLot.visitorHours || "Not provided";
-
-    if (selectedLot.permitHours) {
-
-        permitHours.textContent =
-            selectedLot.permitHours;
-
-        permitHoursRow.hidden = false;
-
-    } else {
-
-        permitHours.textContent = "";
-
-        permitHoursRow.hidden = true;
-
-    }
-
-    if (selectedLot.maxSessionCharge !== null) {
-        maxCharge.textContent =
-            new Intl.NumberFormat("en-CA", {
-                style: "currency",
-                currency: "CAD"
-            }).format(selectedLot.maxSessionCharge);
-        maxChargeRow.hidden = false;
-
-    } else {
-        maxCharge.textContent = "";
-        maxChargeRow.hidden = true;
-    }
+    populateLotInformation(
+        selectedLot,
+        primaryPanelFields
+    );
 
     chooseLotButton.textContent =
         `Choose ${selectedLot.id}`;
@@ -658,33 +863,114 @@ function selectParkingLot(lotId, marker) {
 
     lastSelectedMarker = marker;
 
+    lastComparedMarker = null;
+
     lotInfoPanel.hidden = false;
 
     mapViewport.classList.add("has-open-panel");
+
+    updateParkingMarkerSelection();
 
     closeLotInfoButton.focus();
 
 }
 
 
-function closeLotInformation() {
+function closeLotInformation() { // close both
+
     lotInfoPanel.hidden = true;
-    mapViewport.classList.remove("has-open-panel"); // un-dim map
+    comparisonLotInfoPanel.hidden = true;
+    comparisonPrompt.hidden = true;
+    comparisonBaseLotId = null;
+    comparisonSecondLotId = null;
+    isSelectingComparisonLot = false;
+    lastComparedMarker = null;
+
+    mapViewport.classList.remove(
+        "has-open-panel",
+        "has-comparison-panels",
+        "is-selecting-comparison"
+    );
+
+    updateParkingMarkerSelection();
 
     if (lastSelectedMarker) {
         lastSelectedMarker.focus();
     }
 }
 
+function closeComparisonLotInformation() {
+
+    comparisonLotInfoPanel.hidden = true;
+    comparisonSecondLotId = null;
+    lastComparedMarker = null;
+
+    mapViewport.classList.remove(
+        "has-comparison-panels"
+    );
+
+    mapViewport.classList.add(
+        "has-open-panel"
+    );
+
+    updateParkingMarkerSelection();
+
+    if (lastSelectedMarker) {
+        lastSelectedMarker.focus();
+    }
+}
+
+
+function cancelLotComparison() {
+
+    if (!isSelectingComparisonLot) {
+        return;
+    }
+
+    isSelectingComparisonLot = false;
+    comparisonPrompt.hidden = true;
+
+    mapViewport.classList.remove(
+        "is-selecting-comparison"
+    );
+
+    mapViewport.classList.add(
+        "has-open-panel"
+    );
+
+    updateParkingMarkerSelection();
+
+    compareLotsButton.focus();
+}
+
+
 closeLotInfoButton.addEventListener(
     "click",
     closeLotInformation
 );
 
-// Close lot information panel when clicking outside of it
-document.addEventListener("click", function(event) {
+closeComparisonLotInfoButton.addEventListener(
+    "click",
+    closeComparisonLotInformation
+);
 
-    if (lotInfoPanel.hidden) {
+cancelComparisonButton.addEventListener(
+    "click",
+    cancelLotComparison
+);
+
+
+document.addEventListener("click", function(event) {
+// During comparison selection, clicking the map should not cancel the process
+
+    if (isSelectingComparisonLot) {
+        return;
+    }
+
+    if (
+        lotInfoPanel.hidden &&
+        comparisonLotInfoPanel.hidden
+    ) {
         return;
     }
 
@@ -694,43 +980,78 @@ document.addEventListener("click", function(event) {
         return;
     }
 
-    if (lotInfoPanel.contains(clickedElement)) {
+    if (
+        lotInfoPanel.contains(clickedElement) ||
+        comparisonLotInfoPanel.contains(clickedElement) ||
+        comparisonPrompt.contains(clickedElement)
+    ) {
         return;
     }
 
-    if (clickedElement.closest(".parking-marker")) {
+    if (
+        clickedElement.closest(".parking-marker") ||
+        clickedElement.closest(".map-controls")
+    ) {
         return;
     }
 
     closeLotInformation();
-});
 
+});
 
 chooseLotButton.addEventListener(
     "click",
     openSetTimeView
 );
 
+chooseComparedLotButton.addEventListener(
+    "click",
+    function() {
 
-// TODO: Implement lot comparison feature
-compareLotsButton.addEventListener("click", function() {
+        if (!comparisonSecondLotId) {
+            return;
+        }
 
-    lotActionStatus.textContent =
-        "Lot comparison will be implemented next.";
-});
+        updateSelectedParkingLot(
+            comparisonSecondLotId
+        );
 
+        openSetTimeView();
+    }
+);
+
+// Compare another lot,
+// using the currently displayed comparison lot as the new starting point
+compareLotsButton.addEventListener(
+    "click",
+    function() {
+        startLotComparison(
+            appState.selectedParkingLotId
+        );
+    }
+);
+
+compareAnotherLotButton.addEventListener(
+    "click",
+    function() {
+        if (!comparisonSecondLotId) {
+            return;
+        }
+        startLotComparison(
+            comparisonSecondLotId
+        );
+    }
+);
 
 parkingLocations.forEach(location => {
 
     const option = document.createElement("option");
-
     option.value = location.id;
 
     option.textContent =
         `${location.name} — ${location.city}`;
 
     locationSelect.appendChild(option);
-
 });
 
 
@@ -1032,9 +1353,25 @@ homeForm.addEventListener("submit", function(event) {
 
     lotInfoPanel.hidden = true;
 
-    mapViewport.classList.remove("has-open-panel");
+    comparisonLotInfoPanel.hidden = true;
+
+    comparisonPrompt.hidden = true;
+
+    comparisonBaseLotId = null;
+    comparisonSecondLotId = null;
+    isSelectingComparisonLot = false;
+
+    lastSelectedMarker = null;
+    lastComparedMarker = null;
+
+    mapViewport.classList.remove(
+        "has-open-panel",
+        "has-comparison-panels",
+        "is-selecting-comparison"
+    );
 
     resetMapZoom();
+
     renderParkingMarkers();
 
     updateCurrentView("parking-map");
@@ -1068,8 +1405,28 @@ function showHome() {
     parkingMapView.hidden = true;
     homeView.hidden = false;
     mapBackButton.hidden = true;
+
     lotInfoPanel.hidden = true;
+    comparisonLotInfoPanel.hidden = true;
+    comparisonPrompt.hidden = true;
+
     setTimeView.hidden = true;
+
+
+    // Reset comparison state
+
+    comparisonBaseLotId = null;
+    comparisonSecondLotId = null;
+    isSelectingComparisonLot = false;
+
+    lastSelectedMarker = null;
+    lastComparedMarker = null;
+
+    mapViewport.classList.remove(
+        "has-open-panel",
+        "has-comparison-panels",
+        "is-selecting-comparison"
+    );
 
     updateSelectedParkingLot(null);
 
@@ -1077,7 +1434,12 @@ function showHome() {
         parkingMarkersGroup
             .querySelectorAll(".parking-marker")
             .forEach(marker => {
-                marker.classList.remove("is-selected");
+
+                marker.classList.remove(
+                    "is-selected",
+                    "is-comparison-selected"
+                );
+                
                 marker.setAttribute(
                     "aria-pressed",
                     "false"
