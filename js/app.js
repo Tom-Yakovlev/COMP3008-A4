@@ -1213,9 +1213,9 @@ function updateParkingQuote() {
         formatDuration(quote.durationMinutes);
 
     sessionCostDisplay.textContent =
-        quote.costCents === null
-            ? "Unavailable"
-            : formatCurrency(quote.costCents);
+        quote.valid
+            ? formatCurrency(quote.costCents)
+            : "Unavailable";
 
     parkingCostNote.textContent = quote.wasCapped
         ? "Maximum session charge applied."
@@ -1233,9 +1233,9 @@ function updateParkingQuote() {
         quote.errors.rate;
 
     confirmPaymentButton.textContent =
-        quote.costCents === null
-            ? "Confirm —"
-            : `Confirm ${formatCurrency(quote.costCents)}`;
+        quote.valid
+            ? `Confirm ${formatCurrency(quote.costCents)}`
+            : "Confirm —";
 
     updateParkingSession({
         endTime: parkingEndTime.value,
@@ -1253,7 +1253,7 @@ function updatePaymentBreakdown() {
     const costCents =
         currentParkingQuote?.costCents;
 
-    if (costCents === null || costCents === undefined) {
+    if (!currentParkingQuote?.valid) {
         paymentBreakdown.textContent = "";
         return;
     }
@@ -1439,7 +1439,7 @@ function showHome() {
                     "is-selected",
                     "is-comparison-selected"
                 );
-                
+
                 marker.setAttribute(
                     "aria-pressed",
                     "false"
@@ -1791,6 +1791,17 @@ paymentConfirmationDialog.addEventListener(
     function(event) {
         event.preventDefault();
         cancelPaymentConfirmation();
+    }
+);
+
+// Pressing ESC will not close pay success window and risk user paying more than once for the same session
+paymentSuccessDialog.addEventListener(
+    "cancel",
+    function(event) {
+        event.preventDefault();
+
+        paymentSuccessDialog.close();
+        showHome();
     }
 );
 

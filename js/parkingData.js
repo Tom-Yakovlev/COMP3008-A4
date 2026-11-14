@@ -12,14 +12,6 @@ export function getParkingLocation(locationId) {
     );
 }
 
-
-const DEFAULT_VISITOR_HOURS =
-    "4:00pm to 10:30pm Mon-Fri. Permit parking otherwise.";
-
-const DEFAULT_MAX_CHARGE =
-    "$18.00 on weekdays and $6 on weekends.";
-
-
 export const parkingLots = [
 
     {
@@ -50,7 +42,6 @@ export const parkingLots = [
         permitHours: null
     },
 
-
     {
         id: "P2",
         x: 475,
@@ -78,7 +69,6 @@ export const parkingLots = [
 
         permitHours: null
     },
-
 
     {
         id: "P3",
@@ -108,7 +98,6 @@ export const parkingLots = [
         permitHours: "7:00am to 5:00pm Mon-Fri"
     },
 
-
     {
         id: "P4",
         x: 605,
@@ -136,7 +125,6 @@ export const parkingLots = [
 
         permitHours: "7:00am to 5:00pm Mon-Fri"
     },
-
 
     {
         id: "P5",
@@ -167,7 +155,6 @@ export const parkingLots = [
         permitHours: "Permit parking otherwise."
     },
 
-
     {
         id: "P6",
         x: 300,
@@ -196,7 +183,6 @@ export const parkingLots = [
         permitHours: "7:00am to 5:00pm Mon-Fri"
     },
 
-
     {
         id: "P7",
         x: 525,
@@ -223,7 +209,6 @@ export const parkingLots = [
 
         permitHours: null
     },
-
 
     {
         id: "P18",

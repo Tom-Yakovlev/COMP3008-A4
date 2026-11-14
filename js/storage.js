@@ -1,6 +1,5 @@
 const STORAGE_KEY = "hotspotmobile.preferences.v1";
 
-
 export function loadPreferences() {
     try {
         const storedData = localStorage.getItem(STORAGE_KEY);
@@ -24,7 +23,6 @@ export function loadPreferences() {
         };
     }
 }
-
 
 export function savePreferences(preferences) {
     try {

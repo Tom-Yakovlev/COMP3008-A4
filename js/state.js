@@ -1,5 +1,4 @@
 export const appState = {
-
     currentView: "home",
 
     vehicle: {
@@ -19,7 +18,6 @@ export const appState = {
         paymentMethod: "wallet",
         applyWalletCredits: false
     }
-
 };
 
 export function updateVehicle(vehicle) {
