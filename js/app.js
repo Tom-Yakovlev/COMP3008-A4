@@ -44,15 +44,47 @@ const mapStorageStatus =
 const mapBackButton =
     document.getElementById("map-back-button");
 
-// Lot Information elements
+
+const mapViewport =
+    document.querySelector(".map-viewport");
+
+// Lot Information elements    
 const lotInfoPanel =
     document.getElementById("lot-info-panel");
+const lotInfoBadge =
+    document.getElementById("lot-info-badge");
 const lotInfoTitle =
     document.getElementById("lot-info-title");
-const lotInfoDescription =
-    document.getElementById("lot-info-description");
+
+const occupancyText =
+    document.getElementById("occupancy-text");
+const occupancyBar =
+    document.getElementById("occupancy-bar");
+const occupancyFill =
+    document.getElementById("occupancy-fill");
+
+const hourlyRate =
+    document.getElementById("lot-hourly-rate");
+const visitorHours =
+    document.getElementById("lot-visitor-hours");
+const permitHoursRow =
+    document.getElementById("permit-hours-row");
+const permitHours =
+    document.getElementById("lot-permit-hours");
+const maxChargeRow =
+    document.getElementById("max-charge-row");
+const maxCharge =
+    document.getElementById("lot-max-charge");
+
+const lotActionStatus =
+    document.getElementById("lot-action-status");
 const closeLotInfoButton =
     document.getElementById("close-lot-info");
+
+const chooseLotButton =
+    document.getElementById("choose-lot-button");
+const compareLotsButton =
+    document.getElementById("compare-lots-button");
 
 let lastSelectedMarker = null;
 
@@ -142,7 +174,10 @@ function renderParkingMarkers() {
 }
 
 
+
+
 function selectParkingLot(lotId, marker) {
+
     const selectedLot = getParkingLot(lotId);
 
     if (!selectedLot) {
@@ -155,6 +190,7 @@ function selectParkingLot(lotId, marker) {
         parkingMarkersGroup.querySelectorAll(".parking-marker");
 
     markers.forEach(currentMarker => {
+
         const isSelected =
             currentMarker.dataset.lotId === lotId;
 
@@ -167,25 +203,114 @@ function selectParkingLot(lotId, marker) {
             "aria-pressed",
             String(isSelected)
         );
+
     });
 
-    lotInfoTitle.textContent =
-        `Parking Lot ${selectedLot.id}`;
+    lotInfoBadge.textContent = selectedLot.id;
 
-    lotInfoDescription.textContent =
-        `You've selected parking lot ${selectedLot.id}.`;
+    lotInfoTitle.textContent = selectedLot.name
+        ? `${selectedLot.id} (${selectedLot.name})`
+        : selectedLot.id;
 
-    lotInfoPanel.hidden = false;
+    if (
+        Number.isFinite(selectedLot.occupiedSpaces) &&
+        Number.isFinite(selectedLot.totalSpaces) &&
+        selectedLot.totalSpaces > 0
+    ) {
+
+        const occupancyPercentage = Math.min(
+            100,
+            Math.max(
+                0,
+                (selectedLot.occupiedSpaces /
+                    selectedLot.totalSpaces) * 100
+            )
+        );
+
+        occupancyText.textContent =
+            `${selectedLot.occupiedSpaces} out of ` +
+            `${selectedLot.totalSpaces} spaces occupied`;
+
+        occupancyBar.hidden = false;
+
+        occupancyBar.setAttribute(
+            "aria-valuenow",
+            occupancyPercentage.toFixed(1)
+        );
+
+        occupancyFill.style.width =
+            `${occupancyPercentage}%`;
+
+    } else {
+
+        occupancyText.textContent =
+            "Occupancy information not available.";
+
+        occupancyBar.hidden = true;
+
+        occupancyFill.style.width = "0%";
+
+    }
+
+    hourlyRate.textContent =
+        Number.isFinite(selectedLot.hourlyRate)
+            ? `$${selectedLot.hourlyRate.toFixed(2)}/hour`
+            : "Not provided";
+
+    visitorHours.textContent =
+        selectedLot.visitorHours || "Not provided";
+
+    if (selectedLot.permitHours) {
+
+        permitHours.textContent =
+            selectedLot.permitHours;
+
+        permitHoursRow.hidden = false;
+
+    } else {
+
+        permitHours.textContent = "";
+
+        permitHoursRow.hidden = true;
+
+    }
+
+    if (selectedLot.maxCharge) {
+
+        maxCharge.textContent =
+            selectedLot.maxCharge;
+
+        maxChargeRow.hidden = false;
+
+    } else {
+
+        maxCharge.textContent = "";
+
+        maxChargeRow.hidden = true;
+
+    }
+
+    chooseLotButton.textContent =
+        `Choose ${selectedLot.id}`;
+
+    lotActionStatus.textContent = "";
 
     lastSelectedMarker = marker;
 
+    lotInfoPanel.hidden = false;
+
+    mapViewport.classList.add("has-open-panel");
+
     closeLotInfoButton.focus();
+
 }
 
 
 function closeLotInformation() {
 
     lotInfoPanel.hidden = true;
+
+    mapViewport.classList.remove("has-open-panel"); // un-dim map
 
     if (lastSelectedMarker) {
 
@@ -199,6 +324,52 @@ closeLotInfoButton.addEventListener(
     "click",
     closeLotInformation
 );
+
+// Close lot information panel when clicking outside of it
+document.addEventListener("click", function(event) {
+
+    if (lotInfoPanel.hidden) {
+        return;
+    }
+
+    const clickedElement = event.target;
+
+    if (!(clickedElement instanceof Element)) {
+        return;
+    }
+
+    if (lotInfoPanel.contains(clickedElement)) {
+        return;
+    }
+
+    if (clickedElement.closest(".parking-marker")) {
+        return;
+    }
+
+    closeLotInformation();
+
+});
+
+
+
+chooseLotButton.addEventListener("click", function() {
+
+    const selectedLotId = appState.selectedParkingLotId;
+
+    if (!selectedLotId) {
+        return;
+    }
+
+    lotActionStatus.textContent =
+        `${selectedLotId} selected. Parking time selection will be the next step.`;
+});
+
+// TODO: Implement lot comparison feature
+compareLotsButton.addEventListener("click", function() {
+
+    lotActionStatus.textContent =
+        "Lot comparison will be implemented next.";
+});
 
 
 parkingLocations.forEach(location => {

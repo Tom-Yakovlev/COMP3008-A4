@@ -201,7 +201,6 @@
                     aria-live="polite"
                 ></p>
 
-                <!-- Lot Information Panel -->
 
                 <section
                     id="lot-info-panel"
@@ -209,29 +208,122 @@
                     aria-labelledby="lot-info-title"
                     hidden
                 >
+                    <div class="lot-info-content">
 
-                    <div class="lot-info-header">
+                        <div class="lot-info-header">
 
-                        <h2 id="lot-info-title">
-                            Parking Lot
-                        </h2>
+                            <div class="lot-title-group">
+
+                                <span
+                                    id="lot-info-badge"
+                                    class="lot-info-badge"
+                                    aria-hidden="true"
+                                >
+                                    P5
+                                </span>
+
+                                <h2 id="lot-info-title">
+                                    Parking Lot
+                                </h2>
+
+                            </div>
+
+                            <button
+                                type="button"
+                                id="close-lot-info"
+                                class="close-lot-info"
+                                aria-label="Close parking lot information"
+                            >
+                                ×
+                            </button>
+
+                        </div>
+
+                        <div class="lot-occupancy">
+
+                            <p
+                                id="occupancy-text"
+                                class="occupancy-text"
+                            >
+                                Occupancy information unavailable.
+                            </p>
+
+                            <div
+                                id="occupancy-bar"
+                                class="occupancy-bar"
+                                role="progressbar"
+                                aria-label="Parking lot occupancy"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                                aria-valuenow="0"
+                                hidden
+                            >
+
+                                <div
+                                    id="occupancy-fill"
+                                    class="occupancy-fill"
+                                ></div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="lot-info-details">
+
+                            <p>
+                                <strong>Hourly Rate:</strong>
+                                <span id="lot-hourly-rate"></span>
+                            </p>
+
+                            <p>
+                                <strong>Visitor Parking Hours:</strong>
+                                <span id="lot-visitor-hours"></span>
+                            </p>
+
+                            <p id="permit-hours-row" hidden>
+                                <strong>Permit Parking Hours:</strong>
+                                <span id="lot-permit-hours"></span>
+                            </p>
+
+                            <p id="max-charge-row" hidden>
+                                <strong>Max Charge:</strong>
+                                <span id="lot-max-charge"></span>
+                            </p>
+
+                        </div>
+
+                        <!-- Action feedback -->
+                        <p
+                            id="lot-action-status"
+                            class="lot-action-status"
+                            role="status"
+                            aria-live="polite"
+                        ></p>
+
+                    </div>
+
+                    <div class="lot-info-actions">
 
                         <button
                             type="button"
-                            id="close-lot-info"
-                            class="close-lot-info"
-                            aria-label="Close parking lot information"
+                            id="choose-lot-button"
+                            class="choose-lot-button"
                         >
-                            ×
+                            Choose P5 <!--(TODO: Replace with dynamic lot name)-->
+                        </button>
+
+                        <button
+                            type="button"
+                            id="compare-lots-button"
+                            class="compare-lots-button"
+                        >
+                            Compare
                         </button>
 
                     </div>
 
-                    <p id="lot-info-description">
-                        Select a parking lot to view its information.
-                    </p>
-
                 </section>
+
 
             </div>
 

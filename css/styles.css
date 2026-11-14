@@ -371,7 +371,38 @@ select:focus-visible {
 
 
 
+
+/* ==================================
+   MAP DIMMING WHEN LOT PANEL OPENS
+================================== */
+
+.map-viewport::before {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    z-index: 1;
+
+    background-color: rgba(0, 0, 0, 0.28);
+
+    opacity: 0;
+    pointer-events: none;
+
+    transition: opacity 0.2s ease;
+}
+
+.map-viewport.has-open-panel::before {
+    opacity: 1;
+}
+
+
+/* ==================================
+   LOT INFORMATION PANEL
+================================== */
+
 .lot-info-panel {
+
     position: absolute;
 
     left: 12px;
@@ -380,48 +411,250 @@ select:focus-visible {
 
     z-index: 3;
 
-    padding: 18px;
+    height: min(430px, 54vh);
+    max-height: calc(100% - 24px);
 
-    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
 
-    background-color: white;
+    overflow: hidden;
+
+    background-color: #D6D6D6;
+
+    border-radius: 8px;
 
     box-shadow:
         0 3px 14px rgba(0, 0, 0, 0.2);
+
 }
 
+
+/* ==================================
+   SCROLLABLE INFORMATION CONTENT
+================================== */
+
+.lot-info-content {
+
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+
+    padding: 12px 14px 8px;
+
+}
+
+
+/* ==================================
+   PANEL HEADER
+================================== */
+
 .lot-info-header {
+
     display: flex;
     justify-content: space-between;
     align-items: center;
+
+    gap: 8px;
+
+}
+
+.lot-title-group {
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    min-width: 0;
+
+}
+
+.lot-info-badge {
+
+    width: 32px;
+    height: 32px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1.5px solid #222;
+    border-radius: 50%;
+
+    background-color: white;
+
+    color: #111;
+
+    font-size: 15px;
+    font-weight: 700;
+
 }
 
 .lot-info-header h2 {
+
     margin: 0;
 
-    font-size: 20px;
-    color: #222222;
-}
+    color: #111;
 
-.lot-info-panel p {
-    margin: 12px 0 0;
+    font-size: 17px;
+    font-weight: 700;
 
-    color: #555555;
-    font-size: 14px;
-    line-height: 1.5;
 }
 
 .close-lot-info {
-    width: 38px;
-    height: 38px;
+
+    width: 36px;
+    height: 36px;
+
+    flex-shrink: 0;
 
     border: none;
-    border-radius: 50%;
+    border-radius: 8px;
 
-    background-color: #EEEEEE;
+    background-color: #AAAAAA;
 
-    font-size: 26px;
+    color: white;
+
+    font-size: 27px;
+    font-weight: bold;
+
     cursor: pointer;
+
+}
+
+
+/* ==================================
+   OCCUPANCY INFORMATION
+================================== */
+
+.lot-occupancy {
+
+    margin-top: 12px;
+
+}
+
+.occupancy-text {
+
+    margin: 0 0 7px;
+
+    color: #111;
+
+    font-size: 15px;
+    font-weight: 700;
+
+}
+
+.occupancy-bar {
+
+    width: 100%;
+    height: 15px;
+
+    overflow: hidden;
+
+    border-radius: 6px;
+
+    background-color: #AAAAAA;
+
+}
+
+.occupancy-fill {
+
+    height: 100%;
+    width: 0%;
+
+    border-radius: 6px;
+
+    background-color: #395A5A;
+
+    transition: width 0.3s ease;
+
+}
+
+
+/* parking lot info panel */
+
+.lot-info-details {
+
+    margin-top: 12px;
+
+}
+
+.lot-info-details p {
+
+    margin: 0 0 14px;
+
+    color: #111;
+
+    font-size: 15px;
+    line-height: 1.3;
+
+}
+
+.lot-action-status {
+
+    margin: 0 0 8px;
+
+    color: #333;
+
+    font-size: 13px;
+    font-weight: 600;
+
+}
+
+.lot-info-actions {
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    flex-shrink: 0;
+
+    width: 100%;
+
+}
+
+.lot-info-actions button {
+
+    min-height: 44px;
+
+    padding: 10px 6px;
+
+    border: none;
+
+    color: white;
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+}
+
+.choose-lot-button {
+
+    background-color: #6E999A;
+
+}
+
+.choose-lot-button:hover {
+
+    background-color: #588687;
+
+}
+
+.compare-lots-button {
+
+    background-color: #86775E;
+
+}
+
+.compare-lots-button:hover {
+
+    background-color: #73654F;
+
 }
 
 
