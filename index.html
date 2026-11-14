@@ -27,6 +27,16 @@
                 <span aria-hidden="true">☰</span>
             </button>
 
+            <button
+                type="button"
+                id="map-back-button"
+                class="map-back-button"
+                aria-label="Back to Home"
+                hidden
+            >
+                <span aria-hidden="true">←</span>
+            </button>
+
             <nav id="app-menu" class="app-menu" hidden>
                 <button type="button" id="menu-home">
                     Home
@@ -154,46 +164,74 @@
         </section>
 
 
-        <!-- temp placeholder. TODO: Replace with actual map implementation -->
+        <!-- Parking Map View -->
 
         <section
             id="parking-map-view"
             class="parking-map-view"
-            aria-labelledby="parking-map-heading"
             hidden
         >
 
-            <div class="map-placeholder">
+            <div class="map-viewport">
 
-                <h2 id="parking-map-heading" tabindex="-1">
-                    Parking Map
-                </h2>
+                <svg
+                    id="parking-map-svg"
+                    viewBox="0 0 1150 2100"
+                    preserveAspectRatio="xMidYMid meet"
+                    role="group"
+                    aria-label="Carleton University parking map"
+                >
 
-                <p>
-                    Your vehicle and parking location have been selected.
-                </p>
+                    <image
+                        href="./assets/images/carleton_map.png"
+                        x="0"
+                        y="0"
+                        width="1150"
+                        height="2100"
+                    />
 
-                <p id="map-vehicle-summary"></p>
+                    <g id="parking-markers"></g>
 
-                <p id="map-location-summary"></p>
+                </svg>
 
                 <p
                     id="map-storage-status"
+                    class="map-storage-status"
                     role="status"
                     aria-live="polite"
                 ></p>
 
-                <button
-                    type="button"
-                    id="back-home-button"
-                    class="secondary-button"
-                >
-                    Back to Home
-                </button>
+                <!-- Lot Information Panel -->
 
-                <p class="development-note">
-                    Temporary development placeholder.
-                </p>
+                <section
+                    id="lot-info-panel"
+                    class="lot-info-panel"
+                    aria-labelledby="lot-info-title"
+                    hidden
+                >
+
+                    <div class="lot-info-header">
+
+                        <h2 id="lot-info-title">
+                            Parking Lot
+                        </h2>
+
+                        <button
+                            type="button"
+                            id="close-lot-info"
+                            class="close-lot-info"
+                            aria-label="Close parking lot information"
+                        >
+                            ×
+                        </button>
+
+                    </div>
+
+                    <p id="lot-info-description">
+                        Select a parking lot to view its information.
+                    </p>
+
+                </section>
 
             </div>
 

@@ -2,12 +2,15 @@ import {
     appState,
     updateVehicle,
     updateLocation,
-    updateCurrentView
+    updateCurrentView,
+    updateSelectedParkingLot
 } from "./state.js";
 
 import {
     parkingLocations,
-    getParkingLocation
+    getParkingLocation,
+    parkingLots,
+    getParkingLot
 } from "./parkingData.js";
 
 import {
@@ -30,16 +33,172 @@ const locationError = document.getElementById("location-error");
 
 const formStatus = document.getElementById("form-status");
 
-const mapHeading = document.getElementById("parking-map-heading");
-const mapVehicleSummary = document.getElementById("map-vehicle-summary");
-const mapLocationSummary = document.getElementById("map-location-summary");
-const mapStorageStatus = document.getElementById("map-storage-status");
 
-const backHomeButton = document.getElementById("back-home-button");
+// Parking Map elements
+const parkingMapSvg =
+    document.getElementById("parking-map-svg");
+const parkingMarkersGroup =
+    document.getElementById("parking-markers");
+const mapStorageStatus =
+    document.getElementById("map-storage-status");
+const mapBackButton =
+    document.getElementById("map-back-button");
+
+// Lot Information elements
+const lotInfoPanel =
+    document.getElementById("lot-info-panel");
+const lotInfoTitle =
+    document.getElementById("lot-info-title");
+const lotInfoDescription =
+    document.getElementById("lot-info-description");
+const closeLotInfoButton =
+    document.getElementById("close-lot-info");
+
+let lastSelectedMarker = null;
+
 
 const menuToggle = document.getElementById("menu-toggle");
 const appMenu = document.getElementById("app-menu");
 const menuHome = document.getElementById("menu-home");
+
+
+// generate parking lot markers on the map
+
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+
+function createSvgElement(tagName, attributes) {
+    const element = document.createElementNS(
+        SVG_NAMESPACE,
+        tagName
+    );
+
+    Object.entries(attributes).forEach(([name, value]) => {
+        element.setAttribute(name, value);
+    });
+
+    return element;
+}
+
+
+function renderParkingMarkers() {
+    parkingMarkersGroup.replaceChildren();
+
+    parkingLots.forEach(lot => {
+        const marker = createSvgElement("g", {
+            class: "parking-marker",
+            role: "button",
+            tabindex: "0",
+            "aria-label": `Select parking lot ${lot.id}`,
+            "aria-pressed": "false",
+            "data-lot-id": lot.id
+        });
+
+
+        // Larger invisible clickable area
+        const hitArea = createSvgElement("circle", {
+            cx: lot.x,
+            cy: lot.y,
+            r: 56,
+            class: "marker-hit"
+        });
+
+        // Visible white circular marker
+        const circle = createSvgElement("circle", {
+            cx: lot.x,
+            cy: lot.y,
+            r: 40,
+            class: "marker-dot"
+        });
+
+        // Parking lot label
+        const label = createSvgElement("text", {
+
+            x: lot.x,
+            y: lot.y,
+            class: "marker-label"
+        });
+
+        label.textContent = lot.id;
+
+        marker.append(hitArea, circle, label);
+
+        marker.addEventListener("click", function() {
+            selectParkingLot(lot.id, marker);
+        });
+
+        marker.addEventListener("keydown", function(event) {
+            if (
+                event.key === "Enter" ||
+                event.key === " "
+            ) {
+                event.preventDefault();
+
+                selectParkingLot(lot.id, marker);
+            }
+        });
+
+        parkingMarkersGroup.appendChild(marker);
+    });
+}
+
+
+function selectParkingLot(lotId, marker) {
+    const selectedLot = getParkingLot(lotId);
+
+    if (!selectedLot) {
+        return;
+    }
+
+    updateSelectedParkingLot(lotId);
+
+    const markers =
+        parkingMarkersGroup.querySelectorAll(".parking-marker");
+
+    markers.forEach(currentMarker => {
+        const isSelected =
+            currentMarker.dataset.lotId === lotId;
+
+        currentMarker.classList.toggle(
+            "is-selected",
+            isSelected
+        );
+
+        currentMarker.setAttribute(
+            "aria-pressed",
+            String(isSelected)
+        );
+    });
+
+    lotInfoTitle.textContent =
+        `Parking Lot ${selectedLot.id}`;
+
+    lotInfoDescription.textContent =
+        `You've selected parking lot ${selectedLot.id}.`;
+
+    lotInfoPanel.hidden = false;
+
+    lastSelectedMarker = marker;
+
+    closeLotInfoButton.focus();
+}
+
+
+function closeLotInformation() {
+
+    lotInfoPanel.hidden = true;
+
+    if (lastSelectedMarker) {
+
+        lastSelectedMarker.focus();
+
+    }
+
+}
+
+closeLotInfoButton.addEventListener(
+    "click",
+    closeLotInformation
+);
 
 
 parkingLocations.forEach(location => {
@@ -57,7 +216,6 @@ parkingLocations.forEach(location => {
 
 
 /* RESTORE SAVED PREFERENCES */
-
 const loadResult = loadPreferences();
 
 if (loadResult.ok && loadResult.value) {
@@ -219,27 +377,19 @@ homeForm.addEventListener("submit", function(event) {
     });
 
 
-    const selectedLocation =
-        getParkingLocation(appState.locationId);
-
-    mapVehicleSummary.textContent =
-        `Vehicle: ${appState.vehicle.licensePlate} ${appState.vehicle.makeModel}`;
-
-    mapLocationSummary.textContent =
-        `Location: ${selectedLocation.name}, ${selectedLocation.city}`;
-
-
+    // Show storage feedback
     if (saveResult.ok) {
-
-        mapStorageStatus.textContent =
-            "Your vehicle information has been saved in this browser.";
-
+        mapStorageStatus.textContent = "";
     } else {
-
         mapStorageStatus.textContent =
-            "Vehicle information could not be saved for next time. You can still continue.";
-
+            "Vehicle information could not be saved for next time. (You can still continue)";
     }
+
+    updateSelectedParkingLot(null);
+
+    lotInfoPanel.hidden = true;
+
+    renderParkingMarkers();
 
 
     updateCurrentView("parking-map");
@@ -248,25 +398,51 @@ homeForm.addEventListener("submit", function(event) {
 
     parkingMapView.hidden = false;
 
-    mapHeading.focus();
+    mapBackButton.hidden = false;
 
+    parkingMapSvg.setAttribute(
+        "aria-label",
+        `Carleton University parking map with ${parkingLots.length} parking lot markers`
+    );
+
+    const firstMarker =
+        parkingMarkersGroup.querySelector(".parking-marker");
+
+    if (firstMarker) {
+        firstMarker.focus();
+    }
 });
 
 
 
 // Return to Home View
-
 function showHome() {
-
     updateCurrentView("home");
-
     parkingMapView.hidden = true;
-
     homeView.hidden = false;
+    mapBackButton.hidden = true;
+    lotInfoPanel.hidden = true;
+
+    updateSelectedParkingLot(null);
+
+    if (parkingMarkersGroup) {
+        parkingMarkersGroup
+            .querySelectorAll(".parking-marker")
+            .forEach(marker => {
+                marker.classList.remove("is-selected");
+                marker.setAttribute(
+                    "aria-pressed",
+                    "false"
+                );
+            });
+    }
 
     appMenu.hidden = true;
 
-    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute(
+        "aria-expanded",
+        "false"
+    );
 
     menuToggle.setAttribute(
         "aria-label",
@@ -274,12 +450,9 @@ function showHome() {
     );
 
     plateInput.focus();
-
 }
 
-
-backHomeButton.addEventListener("click", showHome);
-
+mapBackButton.addEventListener("click", showHome);
 menuHome.addEventListener("click", showHome);
 
 

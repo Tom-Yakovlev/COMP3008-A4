@@ -265,50 +265,190 @@ select:focus-visible {
 }
 
 
-/* ==============================
-   TEMPORARY MAP PLACEHOLDER
-============================== */
 
-.parking-map-view {
-    flex: 1;
+/* PARKING MAP VIEW */
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.map-back-button {
+    width: 44px;
+    height: 44px;
 
-    padding: 28px;
+    margin-left: 10px;
 
-    background-color: #E7E7E7;
-}
-
-.map-placeholder {
-    width: 100%;
-    max-width: 340px;
-    text-align: center;
-}
-
-.map-placeholder h2 {
-    color: #8B0000;
-}
-
-.secondary-button {
-    min-height: 44px;
-    padding: 10px 22px;
-
-    border: 1px solid #777;
-    border-radius: 999px;
+    border: none;
+    border-radius: 12px;
 
     background-color: white;
-    color: #171717;
+    color: #111;
 
-    font-size: 15px;
+    font-size: 28px;
     cursor: pointer;
 }
 
-.development-note {
-    margin-top: 30px;
-    color: #666;
+.map-back-button:hover {
+    background-color: #F2F2F2;
+}
+
+.parking-map-view {
+    flex: 1;
+    min-height: calc(100svh - 56px);
+
+    display: flex;
+    flex-direction: column;
+}
+
+.map-viewport {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+    min-height: 500px;
+
+    flex: 1;
+    overflow: hidden;
+
+    background-color: #E5ECEB;
+}
+
+#parking-map-svg {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    background-color: #E5ECEB;
+}
+
+
+
+/* Markers */
+
+.parking-marker {
+    cursor: pointer;
+    outline: none;
+}
+
+.marker-hit {
+    fill: transparent;
+    pointer-events: all;
+}
+
+.marker-dot {
+    fill: white;
+    stroke: #222222;
+    stroke-width: 5;
+}
+
+.marker-label {
+    fill: #111111;
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+
+    text-anchor: middle;
+    dominant-baseline: central;
+
+    pointer-events: none;
+}
+
+
+.parking-marker.is-selected .marker-dot {
+    fill: #80ADAE;
+    stroke: #254C4D;
+    stroke-width: 8;
+}
+
+.parking-marker.is-selected .marker-label {
+    fill: white;
+}
+
+
+/* Keyboard focus */
+.parking-marker:focus .marker-dot {
+    stroke: #1769AA;
+    stroke-width: 10;
+}
+
+
+
+.lot-info-panel {
+    position: absolute;
+
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+
+    z-index: 3;
+
+    padding: 18px;
+
+    border-radius: 18px;
+
+    background-color: white;
+
+    box-shadow:
+        0 3px 14px rgba(0, 0, 0, 0.2);
+}
+
+.lot-info-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.lot-info-header h2 {
+    margin: 0;
+
+    font-size: 20px;
+    color: #222222;
+}
+
+.lot-info-panel p {
+    margin: 12px 0 0;
+
+    color: #555555;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.close-lot-info {
+    width: 38px;
+    height: 38px;
+
+    border: none;
+    border-radius: 50%;
+
+    background-color: #EEEEEE;
+
+    font-size: 26px;
+    cursor: pointer;
+}
+
+
+
+.map-storage-status {
+    position: absolute;
+
+    top: 10px;
+    left: 10px;
+    right: 10px;
+
+    z-index: 2;
+
+    margin: 0;
+    padding: 10px;
+
+    border-radius: 8px;
+
+    background-color: white;
+
+    color: #444444;
     font-size: 12px;
+    text-align: center;
+}
+
+.map-storage-status:empty {
+    display: none;
 }
 
 
