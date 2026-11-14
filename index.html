@@ -182,17 +182,56 @@
                     aria-label="Carleton University parking map"
                 >
 
-                    <image
-                        href="./assets/images/carleton_map.png"
-                        x="0"
-                        y="0"
-                        width="1150"
-                        height="2100"
-                    />
+                    <g id="map-content">
 
-                    <g id="parking-markers"></g>
+                        <image
+                            href="./assets/images/carleton_map.png"
+                            x="0"
+                            y="0"
+                            width="1150"
+                            height="2100"
+                        />
+
+                        <g id="parking-markers"></g>
+
+                    </g>
 
                 </svg>
+
+                <div class="map-controls" aria-label="Map controls">
+
+                    <button
+                        type="button"
+                        id="map-zoom-in"
+                        class="map-control-button"
+                        aria-label="Zoom in"
+                        title="Zoom in"
+                    >
+                        +
+                    </button>
+
+                    <button
+                        type="button"
+                        id="map-zoom-out"
+                        class="map-control-button"
+                        aria-label="Zoom out"
+                        title="Zoom out"
+                    >
+                        −
+                    </button>
+
+                    <button
+                        type="button"
+                        id="map-reset-zoom"
+                        class="map-control-button map-reset-button"
+                        aria-label="Reset map zoom and position"
+                        title="Reset map"
+                    >
+                        Reset
+                    </button>
+
+                </div>
+
 
                 <p
                     id="map-storage-status"
