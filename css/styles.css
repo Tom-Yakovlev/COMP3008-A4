@@ -126,7 +126,7 @@ select:focus-visible {
 
 .home-heading {
     margin: 0 0 22px;
-    color: #858585;
+    color: #666666;
     font-size: 19px;
     font-weight: 700;
 }
@@ -194,7 +194,7 @@ select:focus-visible {
     padding: 12px 18px;
     border: none;
     border-radius: 999px;
-    background-color: #80ADAE;
+    background-color: #456F70;
     color: white;
     font-family: inherit;
     font-size: 16px;
@@ -290,7 +290,7 @@ select:focus-visible {
 }
 
 .parking-marker.is-selected .marker-dot {
-    fill: #80ADAE;
+    fill: #456F70;
     stroke: #254C4D;
     stroke-width: 8;
 }
@@ -461,7 +461,7 @@ select:focus-visible {
 }
 
 .choose-lot-button {
-    background-color: #6E999A;
+    background-color: #456F70;
 }
 
 .choose-lot-button:hover {
@@ -469,7 +469,7 @@ select:focus-visible {
 }
 
 .compare-lots-button {
-    background-color: #86775E;
+    background-color: #64563F;
 }
 
 .compare-lots-button:hover {
@@ -536,7 +536,7 @@ select:focus-visible {
 
 .chosen-vehicle {
     margin: 0;
-    color: #80ADAE;
+    color: #456F70;
     font-size: 22px;
     font-weight: 700;
 }
@@ -789,7 +789,7 @@ select:focus-visible {
     flex-shrink: 0;
     width: 100%;
     padding: 12px;
-    background-color: #80ADAE;
+    background-color: #456F70;
 }
 
 .confirm-payment-button {
@@ -872,7 +872,7 @@ select:focus-visible {
 }
 
 .dialog-confirm-button {
-    background-color: #6E999A;
+    background-color: #456F70;
     color: white;
 }
 
@@ -1020,7 +1020,6 @@ select:focus-visible {
     height: min(220px, 34vh);
 }
 
-
 /* Stack the two information panels when
    a comparison has been made */
 .map-viewport.has-comparison-panels #lot-info-panel {
@@ -1033,7 +1032,6 @@ select:focus-visible {
     height: calc(50% - 18px);
     z-index: 4;
 }
-
 
 /* Highlight the second selected parking marker
    with a different colour from the first */
