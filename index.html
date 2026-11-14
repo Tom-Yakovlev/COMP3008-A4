@@ -50,8 +50,8 @@
 
             <div class="top-spacer">
                 <img
-                    src="./assets/images/HotSpot_title.png"
-                    alt="HotSpotMobile"
+                    src="./assets/images/ColdSpot_logo.png"
+                    alt="ColdSpot logo"
                     class="home-logo"
                 >
             </div>
@@ -328,6 +328,351 @@
             </div>
 
         </section>
+
+
+        <!-- SET PARKING TIME view -->
+        <section
+            id="set-time-view"
+            class="set-time-view"
+            hidden
+        >
+
+            <div class="set-time-content">
+
+                <h1 class="set-time-heading">
+                    Set Parking Time
+                </h1>
+
+                <section class="booking-summary">
+
+                    <div class="summary-block">
+
+                        <h2>Chosen Vehicle:</h2>
+
+                        <p
+                            id="chosen-vehicle"
+                            class="chosen-vehicle"
+                        ></p>
+
+                    </div>
+
+                    <div class="selected-lot-summary">
+
+                        <h2 id="chosen-lot">
+                            Chosen Lot:
+                        </h2>
+
+                        <p
+                            id="chosen-lot-rate"
+                            class="chosen-lot-rate"
+                        ></p>
+
+                    </div>
+
+                </section>
+
+                <section class="current-time-section">
+
+                    <p class="section-label">
+                        Current Time:
+                    </p>
+
+                    <p
+                        id="current-time-display"
+                        class="current-time-display"
+                        aria-live="off"
+                    ></p>
+
+                </section>
+
+                <section class="parking-time-section">
+
+                    <label for="parking-end-time">
+                        I want to park until:
+                    </label>
+
+                    <div class="time-duration-row">
+
+                        <div class="time-picker-container">
+
+                            <input
+                                type="time"
+                                id="parking-end-time"
+                                step="60"
+                                required
+                                aria-describedby="parking-time-error"
+                            >
+
+                            <p
+                                id="parking-time-error"
+                                class="field-error"
+                                role="alert"
+                            ></p>
+
+                            <p
+                                id="parking-rate-error"
+                                class="field-error"
+                                role="alert"
+                            ></p>
+
+                            <p
+                                id="parking-cost-note"
+                                class="parking-cost-note"
+                            ></p>
+
+                        </div>
+
+                        <div class="duration-display">
+
+                            <span>Duration:</span>
+
+                            <strong
+                                id="parking-duration"
+                                aria-live="polite"
+                            >
+                                0 Minutes
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section class="payment-section">
+
+                    <h2>Payment</h2>
+
+                    <div class="wallet-balance-row">
+
+                        <span>WALLET BALANCE:</span>
+
+                        <strong id="wallet-balance-display">
+                            $24.16
+                        </strong>
+
+                    </div>
+
+                    <div class="session-cost-section">
+
+                        <span>SESSION COST</span>
+
+                        <strong
+                            id="session-cost-display"
+                            aria-live="polite"
+                        >
+                            $0.00
+                        </strong>
+
+                    </div>
+
+                    <div class="discount-section">
+
+                        <label for="discount-code">
+                            Discount Code
+                        </label>
+
+                        <div class="discount-input-row">
+
+                            <input
+                                type="text"
+                                id="discount-code"
+                                placeholder="Enter discount code"
+                                autocomplete="off"
+                                aria-describedby="discount-code-error"
+                            >
+
+                            <button
+                                type="button"
+                                id="apply-discount-button"
+                                class="apply-discount-button"
+                            >
+                                Apply
+                            </button>
+
+                        </div>
+
+                        <p
+                            id="discount-code-error"
+                            class="field-error"
+                            role="alert"
+                        ></p>
+
+                    </div>
+
+                    <fieldset class="payment-method-section">
+
+                        <legend>Payment Method</legend>
+
+                        <label class="payment-option">
+
+                            <input
+                                type="radio"
+                                name="payment-method"
+                                id="wallet-payment"
+                                value="wallet"
+                                checked
+                            >
+
+                            <span>Wallet</span>
+
+                        </label>
+
+
+                        <label class="payment-option">
+
+                            <input
+                                type="radio"
+                                name="payment-method"
+                                id="card-payment"
+                                value="card"
+                            >
+
+                            <span>Credit Card</span>
+
+                        </label>
+
+                        <label
+                            class="wallet-credit-option"
+                            for="apply-wallet-credits"
+                        >
+
+                            <input
+                                type="checkbox"
+                                id="apply-wallet-credits"
+                                disabled
+                            >
+
+                            <span>Apply Wallet Credits</span>
+
+                        </label>
+
+
+                        <p
+                            id="payment-breakdown"
+                            class="payment-breakdown"
+                        ></p>
+
+                        <p
+                            id="payment-method-error"
+                            class="field-error"
+                            role="alert"
+                        ></p>
+
+                    </fieldset>
+
+                </section>
+
+            </div>
+
+            <footer class="set-time-footer">
+
+                <button
+                    type="button"
+                    id="confirm-payment-button"
+                    class="confirm-payment-button"
+                >
+                    Confirm $0.00
+                </button>
+
+            </footer>
+
+        </section>
+
+
+        <!-- pay confirm dialogue panel -->
+
+        <dialog
+            id="payment-confirmation-dialog"
+            class="payment-dialog"
+        >
+
+            <div class="dialog-content">
+
+                <h2>Confirm Payment</h2>
+
+                <p>
+                    Please verify that your parking information
+                    and payment details are correct.
+                </p>
+
+                <p
+                    id="payment-confirmation-summary"
+                    class="dialog-summary"
+                ></p>
+
+                <div class="dialog-actions">
+
+                    <button
+                        type="button"
+                        id="cancel-payment-button"
+                        class="dialog-cancel-button"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="button"
+                        id="pay-now-button"
+                        class="dialog-confirm-button"
+                    >
+                        Pay Now
+                    </button>
+
+                </div>
+
+            </div>
+
+        </dialog>
+
+
+        <!-- pay success dialog -->
+
+        <dialog
+            id="payment-success-dialog"
+            class="payment-dialog"
+        >
+
+            <div class="dialog-content success-content">
+
+                <div class="success-icon" aria-hidden="true">
+                    ✓
+                </div>
+
+                <h2>Payment Successful!</h2>
+
+                <p>
+                    Your parking session has been started.
+                </p>
+
+                <div
+                    id="payment-success-details"
+                    class="dialog-summary"
+                ></div>
+
+                <p>
+                    Remaining Wallet Balance:
+                </p>
+
+                <strong
+                    id="remaining-wallet-balance"
+                    class="remaining-wallet-balance"
+                >
+                    $24.16
+                </strong>
+
+                <button
+                    type="button"
+                    id="return-home-button"
+                    class="dialog-confirm-button return-home-button"
+                >
+                    Return to Home
+                </button>
+
+            </div>
+
+        </dialog>
+
 
     </main>
 

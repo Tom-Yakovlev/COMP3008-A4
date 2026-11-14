@@ -3,7 +3,9 @@ import {
     updateVehicle,
     updateLocation,
     updateCurrentView,
-    updateSelectedParkingLot
+    updateSelectedParkingLot,
+    updateWalletBalance,
+    updateParkingSession
 } from "./state.js";
 
 import {
@@ -15,8 +17,24 @@ import {
 
 import {
     loadPreferences,
-    savePreferences
+    savePreferences,
+    loadWalletBalance,
+    saveWalletBalance
 } from "./storage.js";
+
+import {
+    getOttawaNow,
+    timeToMinutes,
+    minutesToTime,
+    formatTime,
+    formatCurrency,
+    formatDuration,
+    getVisitorAvailability,
+    getEndTimeLimits,
+    getDefaultEndTime,
+    calculateParkingQuote
+} from "./parkingSession.js";
+
 
 const homeForm = document.getElementById("home-form");
 
@@ -88,10 +106,82 @@ const compareLotsButton =
 
 let lastSelectedMarker = null;
 
-
 const menuToggle = document.getElementById("menu-toggle");
 const appMenu = document.getElementById("app-menu");
 const menuHome = document.getElementById("menu-home");
+
+
+// Set Time View elements
+
+const setTimeView =
+    document.getElementById("set-time-view");
+const chosenVehicle =
+    document.getElementById("chosen-vehicle");
+const chosenLot =
+    document.getElementById("chosen-lot");
+const chosenLotRate =
+    document.getElementById("chosen-lot-rate");
+const currentTimeDisplay =
+    document.getElementById("current-time-display");
+const parkingEndTime =
+    document.getElementById("parking-end-time");
+const parkingTimeError =
+    document.getElementById("parking-time-error");
+const parkingRateError =
+    document.getElementById("parking-rate-error");
+const parkingDuration =
+    document.getElementById("parking-duration");
+const parkingCostNote =
+    document.getElementById("parking-cost-note");
+const walletBalanceDisplay =
+    document.getElementById("wallet-balance-display");
+const sessionCostDisplay =
+    document.getElementById("session-cost-display");
+const discountCode =
+    document.getElementById("discount-code");
+const discountCodeError =
+    document.getElementById("discount-code-error");
+const applyDiscountButton =
+    document.getElementById("apply-discount-button");
+const walletPaymentRadio =
+    document.getElementById("wallet-payment");
+const cardPaymentRadio =
+    document.getElementById("card-payment");
+const applyWalletCredits =
+    document.getElementById("apply-wallet-credits");
+const paymentBreakdown =
+    document.getElementById("payment-breakdown");
+const paymentMethodError =
+    document.getElementById("payment-method-error");
+const confirmPaymentButton =
+    document.getElementById("confirm-payment-button");
+
+
+// Dialog elements
+
+const paymentConfirmationDialog =
+    document.getElementById("payment-confirmation-dialog");
+const paymentConfirmationSummary =
+    document.getElementById("payment-confirmation-summary");
+const cancelPaymentButton =
+    document.getElementById("cancel-payment-button");
+const payNowButton =
+    document.getElementById("pay-now-button");
+const paymentSuccessDialog =
+    document.getElementById("payment-success-dialog");
+const paymentSuccessDetails =
+    document.getElementById("payment-success-details");
+const remainingWalletBalance =
+    document.getElementById("remaining-wallet-balance");
+const returnHomeButton =
+    document.getElementById("return-home-button");
+
+
+// Restore saved wallet balance
+const walletLoadResult = loadWalletBalance();
+if (walletLoadResult.ok) {
+    updateWalletBalance(walletLoadResult.value);
+}
 
 
 // generate parking lot markers on the map
@@ -172,8 +262,6 @@ function renderParkingMarkers() {
         parkingMarkersGroup.appendChild(marker);
     });
 }
-
-
 
 
 function selectParkingLot(lotId, marker) {
@@ -275,19 +363,17 @@ function selectParkingLot(lotId, marker) {
 
     }
 
-    if (selectedLot.maxCharge) {
-
+    if (selectedLot.maxSessionCharge !== null) {
         maxCharge.textContent =
-            selectedLot.maxCharge;
-
+            new Intl.NumberFormat("en-CA", {
+                style: "currency",
+                currency: "CAD"
+            }).format(selectedLot.maxSessionCharge);
         maxChargeRow.hidden = false;
 
     } else {
-
         maxCharge.textContent = "";
-
         maxChargeRow.hidden = true;
-
     }
 
     chooseLotButton.textContent =
@@ -307,17 +393,12 @@ function selectParkingLot(lotId, marker) {
 
 
 function closeLotInformation() {
-
     lotInfoPanel.hidden = true;
-
     mapViewport.classList.remove("has-open-panel"); // un-dim map
 
     if (lastSelectedMarker) {
-
         lastSelectedMarker.focus();
-
     }
-
 }
 
 closeLotInfoButton.addEventListener(
@@ -347,22 +428,14 @@ document.addEventListener("click", function(event) {
     }
 
     closeLotInformation();
-
 });
 
 
+chooseLotButton.addEventListener(
+    "click",
+    openSetTimeView
+);
 
-chooseLotButton.addEventListener("click", function() {
-
-    const selectedLotId = appState.selectedParkingLotId;
-
-    if (!selectedLotId) {
-        return;
-    }
-
-    lotActionStatus.textContent =
-        `${selectedLotId} selected. Parking time selection will be the next step.`;
-});
 
 // TODO: Implement lot comparison feature
 compareLotsButton.addEventListener("click", function() {
@@ -501,6 +574,130 @@ function validateForm(plate, model, locationId) {
 }
 
 
+let currentParkingQuote = null;
+
+function updateWalletDisplay() {
+    walletBalanceDisplay.textContent =
+        formatCurrency(
+            Math.round(appState.walletBalance * 100)
+        );
+}
+
+function updateParkingQuote() {
+    const selectedLot =
+        getParkingLot(appState.selectedParkingLotId);
+
+    if (!selectedLot) {
+        return;
+    }
+
+    const now = getOttawaNow();
+    currentTimeDisplay.textContent = now.display;
+    const limits = getEndTimeLimits(selectedLot, now);
+    parkingEndTime.disabled = !limits.isOpen;
+
+    if (limits.isOpen) {
+        parkingEndTime.min = limits.min;
+        parkingEndTime.max = limits.max;
+
+    } else {
+        parkingEndTime.removeAttribute("min");
+        parkingEndTime.removeAttribute("max");
+    }
+
+    currentParkingQuote = calculateParkingQuote(
+        selectedLot,
+        parkingEndTime.value,
+        now
+    );
+
+    const quote = currentParkingQuote;
+
+    parkingDuration.textContent =
+        formatDuration(quote.durationMinutes);
+
+    sessionCostDisplay.textContent =
+        quote.costCents === null
+            ? "Unavailable"
+            : formatCurrency(quote.costCents);
+
+    parkingCostNote.textContent = quote.wasCapped
+        ? "Maximum session charge applied."
+        : "";
+
+    parkingTimeError.textContent =
+        quote.errors.time;
+
+    parkingEndTime.setAttribute(
+        "aria-invalid",
+        String(Boolean(quote.errors.time))
+    );
+
+    parkingRateError.textContent =
+        quote.errors.rate;
+
+    confirmPaymentButton.textContent =
+        quote.costCents === null
+            ? "Confirm —"
+            : `Confirm ${formatCurrency(quote.costCents)}`;
+
+    updateParkingSession({
+        endTime: parkingEndTime.value,
+        durationMinutes: quote.durationMinutes,
+        sessionCostCents: quote.costCents
+    });
+
+    updatePaymentBreakdown();
+}
+
+
+function updatePaymentBreakdown() {
+    // provides live feedback about how the wallet and credit card will contribute to the payment
+
+    const costCents =
+        currentParkingQuote?.costCents;
+
+    if (costCents === null || costCents === undefined) {
+        paymentBreakdown.textContent = "";
+        return;
+    }
+
+    const walletBalanceCents = Math.round(
+        appState.walletBalance * 100
+    );
+
+
+    if (walletPaymentRadio.checked) {
+        applyWalletCredits.disabled = true;
+        applyWalletCredits.checked = false;
+        paymentBreakdown.textContent =
+            costCents > walletBalanceCents
+                ? "Insufficient wallet balance. Select Credit Card to continue."
+                : `Entire payment of ${formatCurrency(costCents)} will be deducted from your wallet.`;
+        return;
+    }
+
+    applyWalletCredits.disabled = false; // paying by credit card, so wallet credits can be applied if desired
+
+    if (applyWalletCredits.checked) {
+        const walletContribution = Math.min(
+            walletBalanceCents,
+            costCents
+        );
+
+        const cardCharge =
+            costCents - walletContribution;
+        paymentBreakdown.textContent =
+            `Wallet: ${formatCurrency(walletContribution)} | ` +
+            `Credit Card: ${formatCurrency(cardCharge)}`;
+
+    } else {
+        paymentBreakdown.textContent =
+            `Credit Card: ${formatCurrency(costCents)}`;
+    }
+}
+
+
 // HOME form submission handler
 
 homeForm.addEventListener("submit", function(event) {
@@ -588,11 +785,14 @@ homeForm.addEventListener("submit", function(event) {
 
 // Return to Home View
 function showHome() {
+    
     updateCurrentView("home");
+    
     parkingMapView.hidden = true;
     homeView.hidden = false;
     mapBackButton.hidden = true;
     lotInfoPanel.hidden = true;
+    setTimeView.hidden = true;
 
     updateSelectedParkingLot(null);
 
@@ -623,42 +823,418 @@ function showHome() {
     plateInput.focus();
 }
 
-mapBackButton.addEventListener("click", showHome);
+mapBackButton.addEventListener(
+    "click",
+    function() {
+        
+        if (
+            appState.currentView === "set-parking-time"
+        ) {
+            setTimeView.hidden = true;
+            parkingMapView.hidden = false;
+            updateCurrentView("parking-map");
+            mapBackButton.setAttribute(
+                "aria-label",
+                "Back to Home"
+            );
+
+        } else {
+            showHome();
+        }
+    }
+);
+
+
+
 menuHome.addEventListener("click", showHome);
 
-
 // nav menu toggle button
-
 menuToggle.addEventListener("click", function() {
-
     const menuIsOpen =
         menuToggle.getAttribute("aria-expanded") === "true";
-
     appMenu.hidden = menuIsOpen;
-
     menuToggle.setAttribute(
         "aria-expanded",
         String(!menuIsOpen)
     );
-
     menuToggle.setAttribute(
         "aria-label",
         menuIsOpen ? "Open navigation menu" : "Close navigation menu"
     );
-
 });
 
 
 document.addEventListener("keydown", function(event) {
-
     if (event.key === "Escape" && !appMenu.hidden) {
-
         appMenu.hidden = true;
-
         menuToggle.setAttribute("aria-expanded", "false");
-
         menuToggle.focus();
+    }
+});
 
+function openSetTimeView() {
+
+    const selectedLot =
+        getParkingLot(appState.selectedParkingLotId);
+
+    if (!selectedLot) {
+        return;
     }
 
-});
+    chosenVehicle.textContent =
+        `${appState.vehicle.licensePlate} ${appState.vehicle.makeModel}`;
+
+    chosenLot.textContent =
+        `Chosen Lot: ${selectedLot.id}`;
+
+    chosenLotRate.textContent =
+        Number.isFinite(selectedLot.hourlyRate)
+            ? `${formatCurrency(Math.round(selectedLot.hourlyRate * 100))}/hr`
+            : "Rate unavailable";
+
+    walletPaymentRadio.checked =
+        appState.parkingSession.paymentMethod === "wallet";
+    cardPaymentRadio.checked =
+        appState.parkingSession.paymentMethod === "card";
+    applyWalletCredits.checked =
+        appState.parkingSession.applyWalletCredits;
+
+    applyWalletCredits.disabled =
+        walletPaymentRadio.checked;
+
+    updateWalletDisplay();
+
+    const now = getOttawaNow();
+    const limits = getEndTimeLimits(selectedLot, now);
+
+    if (limits.isOpen) {
+        parkingEndTime.min = limits.min;
+        parkingEndTime.max = limits.max;
+        parkingEndTime.disabled = false;
+
+        const savedEndTime =
+            appState.parkingSession.endTime;
+        const savedMinute =
+            timeToMinutes(savedEndTime);
+        const minimumMinute =
+            timeToMinutes(limits.min);
+        const maximumMinute =
+            timeToMinutes(limits.max);
+
+        if (
+            savedMinute !== null &&
+            savedMinute >= minimumMinute &&
+            savedMinute <= maximumMinute
+        ) {
+            parkingEndTime.value = savedEndTime;
+
+        } else {
+            parkingEndTime.value =
+                getDefaultEndTime(selectedLot, now);
+        }
+
+    } else {
+        parkingEndTime.value = "";
+        parkingEndTime.disabled = true;
+        parkingTimeError.textContent =
+            limits.message;
+    }
+
+    discountCode.value = "";
+    discountCodeError.textContent = "";
+    paymentMethodError.textContent = "";
+    parkingRateError.textContent = "";
+    parkingCostNote.textContent = "";
+
+    parkingMapView.hidden = true;
+    setTimeView.hidden = false;
+
+    updateCurrentView("set-parking-time");
+
+    mapBackButton.hidden = false;
+
+    mapBackButton.setAttribute(
+        "aria-label",
+        "Back to Parking Map"
+    );
+
+    updateParkingQuote();
+}
+
+function refreshParkingTimeView() {
+    if (
+        appState.currentView !== "set-parking-time"
+    ) {
+        return;
+    }
+    updateParkingQuote();
+}
+
+setInterval(
+    // check current time every second; duration and estimated cost remain current
+    refreshParkingTimeView,
+    1000
+);
+
+
+walletPaymentRadio.addEventListener(
+    "change",
+    function() {
+        updateParkingSession({
+            paymentMethod: "wallet",
+            applyWalletCredits: false
+        });
+        paymentMethodError.textContent = "";
+        updatePaymentBreakdown();
+    }
+);
+
+cardPaymentRadio.addEventListener(
+    "change",
+    function() {
+        applyWalletCredits.disabled = false;
+        applyWalletCredits.checked = true;
+        updateParkingSession({
+            paymentMethod: "card",
+            applyWalletCredits: true
+        });
+        paymentMethodError.textContent = "";
+        updatePaymentBreakdown();
+    }
+);
+
+applyWalletCredits.addEventListener(
+    "change",
+    function() {
+        updateParkingSession({
+            applyWalletCredits:
+                applyWalletCredits.checked
+        });
+        updatePaymentBreakdown();
+    }
+);
+
+parkingEndTime.addEventListener(
+    "input",
+    updateParkingQuote
+);
+
+parkingEndTime.addEventListener(
+    "change",
+    updateParkingQuote
+);
+
+
+// TODO: Do we need to implement a Discount Code feature?
+// Temporary: show message - not available in this demo
+applyDiscountButton.addEventListener(
+    "click",
+    function() {
+        const code = discountCode.value.trim();
+
+        if (!code) {
+            discountCodeError.textContent =
+                "Please enter a discount code.";
+            return;
+        }
+        discountCodeError.textContent =
+            "This discount code is not available in the current demonstration.";
+        discountCode.setAttribute(
+            "aria-invalid",
+            "true"
+        );
+    }
+);
+
+discountCode.addEventListener(
+    "input",
+    function() {
+        discountCodeError.textContent = "";
+        discountCode.removeAttribute("aria-invalid");
+    }
+);
+
+
+function validateParkingPayment() {
+
+    updateParkingQuote();
+
+    let valid = true;
+    const quote = currentParkingQuote;
+    const walletBalanceCents = Math.round(
+        appState.walletBalance * 100
+    );
+
+    if (quote.errors.time) {
+        valid = false;
+        parkingEndTime.focus();
+    }
+
+    if (quote.errors.rate) {
+        valid = false;
+    }
+
+    // TODO: Implement discount code validation if the feature is added
+    if (discountCode.value.trim() !== "") {
+        discountCodeError.textContent =
+            "Please remove the unrecognized discount code before continuing.";
+        discountCode.setAttribute(
+            "aria-invalid",
+            "true"
+        );
+        valid = false;
+    }
+
+    if (
+        walletPaymentRadio.checked &&
+        quote.costCents !== null &&
+        walletBalanceCents < quote.costCents
+    ) {
+        paymentMethodError.textContent =
+            "Your wallet balance is insufficient. Please select Credit Card or reduce your parking duration.";
+        valid = false;
+
+    } else {
+        paymentMethodError.textContent = "";
+    }
+
+    if (quote.costCents === null) {
+        valid = false;
+    }
+
+    return valid;
+}
+
+
+confirmPaymentButton.addEventListener(
+    "click",
+    function() {
+        if (!validateParkingPayment()) {
+            return;
+        }
+
+        const selectedLot =
+            getParkingLot(appState.selectedParkingLotId);
+
+        const paymentMethod =
+            walletPaymentRadio.checked
+                ? "Wallet"
+                : "Credit Card";
+
+        paymentConfirmationSummary.textContent =
+            `Vehicle: ${appState.vehicle.licensePlate} ${appState.vehicle.makeModel}\n` +
+            `Parking Lot: ${selectedLot.id}\n` +
+            `Parking Until: ${formatTime(parkingEndTime.value)}\n` +
+            `Duration: ${formatDuration(currentParkingQuote.durationMinutes)}\n` +
+            `Total Cost: ${formatCurrency(currentParkingQuote.costCents)}\n` +
+            `Payment Method: ${paymentMethod}`;
+
+        paymentConfirmationDialog.showModal();
+
+        cancelPaymentButton.focus();
+    }
+);
+
+
+function cancelPaymentConfirmation() {
+    paymentConfirmationDialog.close();
+    parkingEndTime.focus();
+}
+
+
+cancelPaymentButton.addEventListener( // supports ESC key to close the confirmation dialog
+    "click",
+    cancelPaymentConfirmation
+);
+
+paymentConfirmationDialog.addEventListener(
+    "cancel",
+    function(event) {
+        event.preventDefault();
+        cancelPaymentConfirmation();
+    }
+);
+
+
+function processPayment() {
+
+    if (!validateParkingPayment()) {
+        paymentConfirmationDialog.close();
+        return;
+    }
+
+    const costCents =
+        currentParkingQuote.costCents;
+
+    const walletBalanceCents = Math.round(
+        appState.walletBalance * 100
+    );
+
+    let walletContribution = 0;
+    let cardCharge = 0;
+
+    if (walletPaymentRadio.checked) {
+        walletContribution = costCents;
+    }
+
+
+    else { // c-card payment
+        if (applyWalletCredits.checked) {
+            walletContribution = Math.min(
+                walletBalanceCents,
+                costCents
+            );
+        }
+
+        cardCharge =
+            costCents - walletContribution;
+    }
+
+    const newWalletBalanceCents =
+        walletBalanceCents - walletContribution;
+    const newWalletBalance =
+        newWalletBalanceCents / 100;
+
+    if (walletContribution > 0) {
+        const saveResult = saveWalletBalance(
+            newWalletBalance
+        );
+
+        if (!saveResult.ok) {
+            paymentConfirmationDialog.close();
+            paymentMethodError.textContent =
+                "Your wallet transaction could not be saved. No payment was processed. Please try again.";
+            return;
+        }
+    }
+    updateWalletBalance(newWalletBalance);
+    updateWalletDisplay();
+
+    const selectedLot =
+        getParkingLot(appState.selectedParkingLotId);
+
+    paymentSuccessDetails.textContent =
+        `Parking Lot: ${selectedLot.id}\n` +
+        `Session Total: ${formatCurrency(costCents)}\n` +
+        `Wallet Used: ${formatCurrency(walletContribution)}\n` +
+        `Credit Card Charged: ${formatCurrency(cardCharge)}`;
+
+    remainingWalletBalance.textContent =
+        formatCurrency(newWalletBalanceCents);
+
+    paymentConfirmationDialog.close();
+    paymentSuccessDialog.showModal();
+}
+
+payNowButton.addEventListener(
+    "click",
+    processPayment
+);
+
+returnHomeButton.addEventListener(
+    "click",
+    function() {
+        paymentSuccessDialog.close();
+        showHome();
+    }
+);

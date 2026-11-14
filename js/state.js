@@ -8,7 +8,18 @@ export const appState = {
     },
 
     locationId: null,
-    selectedParkingLotId: null
+    selectedParkingLotId: null,
+
+    walletBalance: 24.16,
+
+    parkingSession: {
+        endTime: "",
+        durationMinutes: 0,
+        sessionCostCents: null,
+        paymentMethod: "wallet",
+        applyWalletCredits: false
+    }
+
 };
 
 export function updateVehicle(vehicle) {
@@ -28,4 +39,15 @@ export function updateCurrentView(viewName) {
 
 export function updateSelectedParkingLot(lotId) {
     appState.selectedParkingLotId = lotId;
+}
+
+export function updateWalletBalance(balance) {
+    appState.walletBalance = balance;
+}
+
+export function updateParkingSession(updates) {
+    Object.assign(
+        appState.parkingSession,
+        updates
+    );
 }
