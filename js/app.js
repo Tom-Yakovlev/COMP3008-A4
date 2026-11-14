@@ -57,11 +57,21 @@ const parkingMapSvg =
     document.getElementById("parking-map-svg");
 const parkingMarkersGroup =
     document.getElementById("parking-markers");
+
+// Map zoom and pan elements
+const mapContent =
+    document.getElementById("map-content");
+const zoomInButton =
+    document.getElementById("map-zoom-in");
+const zoomOutButton =
+    document.getElementById("map-zoom-out");
+const resetMapButton =
+    document.getElementById("map-reset-zoom");
+
 const mapStorageStatus =
     document.getElementById("map-storage-status");
 const mapBackButton =
     document.getElementById("map-back-button");
-
 
 const mapViewport =
     document.querySelector(".map-viewport");
@@ -105,6 +115,18 @@ const compareLotsButton =
     document.getElementById("compare-lots-button");
 
 let lastSelectedMarker = null;
+
+const MAP_WIDTH = 1150;
+const MAP_HEIGHT = 2100;
+const MIN_MAP_ZOOM = 1;
+const MAX_MAP_ZOOM = 3;
+const MAP_ZOOM_STEP = 0.25;
+let mapZoom = 1;
+let mapPanX = 0;
+let mapPanY = 0;
+let mapDragState = null;
+let suppressNextMapClick = false;
+
 
 const menuToggle = document.getElementById("menu-toggle");
 const appMenu = document.getElementById("app-menu");
@@ -200,6 +222,259 @@ function createSvgElement(tagName, attributes) {
 
     return element;
 }
+
+
+function clampMapPan() {
+    // calculate how far the map can move without exposing empty space.
+    const maxPanX =
+        MAP_WIDTH * (mapZoom - 1) / 2;
+    const maxPanY =
+        MAP_HEIGHT * (mapZoom - 1) / 2;
+
+    mapPanX = Math.max(
+        -maxPanX,
+        Math.min(maxPanX, mapPanX)
+    );
+
+    mapPanY = Math.max(
+        -maxPanY,
+        Math.min(maxPanY, mapPanY)
+    );
+}
+
+
+function applyMapTransform() {
+
+    clampMapPan();
+
+    const centerX = MAP_WIDTH / 2;
+    const centerY = MAP_HEIGHT / 2;
+
+    mapContent.setAttribute(
+        "transform",
+        `
+            translate(${mapPanX} ${mapPanY})
+            translate(${centerX} ${centerY})
+            scale(${mapZoom})
+            translate(${-centerX} ${-centerY})
+        `
+    );
+
+    mapViewport.classList.toggle(
+        "is-zoomed",
+        mapZoom > MIN_MAP_ZOOM
+    );
+
+    zoomInButton.disabled =
+        mapZoom >= MAX_MAP_ZOOM;
+    zoomOutButton.disabled =
+        mapZoom <= MIN_MAP_ZOOM;
+}
+
+
+function zoomMap(direction) {
+    mapZoom = Math.max(
+        MIN_MAP_ZOOM,
+        Math.min(
+            MAX_MAP_ZOOM,
+            mapZoom + direction * MAP_ZOOM_STEP
+        )
+    );
+    applyMapTransform();
+}
+
+function resetMapZoom() {
+    mapZoom = MIN_MAP_ZOOM;
+    mapPanX = 0;
+    mapPanY = 0;
+    applyMapTransform();
+}
+
+zoomInButton.addEventListener(
+    "click",
+    function() {
+        zoomMap(1);
+    }
+);
+
+zoomOutButton.addEventListener(
+    "click",
+    function() {
+        zoomMap(-1);
+    }
+);
+
+resetMapButton.addEventListener(
+    "click",
+    resetMapZoom
+);
+
+
+
+// Map drag / pan functionality
+
+function getMapPointerPosition(event) {
+    // convert: browser screen coordinates -> SVG coordinates
+    
+    const point = parkingMapSvg.createSVGPoint();
+    point.x = event.clientX;
+    point.y = event.clientY;
+    const screenMatrix =
+        parkingMapSvg.getScreenCTM();
+
+    if (!screenMatrix) {
+        return null;
+    }
+    return point.matrixTransform(
+        screenMatrix.inverse()
+    );
+}
+
+parkingMapSvg.addEventListener(
+    "pointerdown",
+    function(event) {
+        if (
+            event.pointerType === "mouse" &&
+            event.button !== 0
+        ) {
+            return;
+        }
+
+        if (mapZoom <= MIN_MAP_ZOOM) {
+            return;
+        }
+
+        const position =
+            getMapPointerPosition(event);
+
+        if (!position) {
+            return;
+        }
+
+        mapDragState = {
+            pointerId: event.pointerId,
+            startX: position.x,
+            startY: position.y,
+            startPanX: mapPanX,
+            startPanY: mapPanY,
+            moved: false
+        };
+
+        //parkingMapSvg.setPointerCapture(
+        //    event.pointerId
+        //);
+
+        // ^ we shouldn't capture pointer immediately when the user presses a marker - can interfere with selecting the marker
+    }
+);
+
+
+parkingMapSvg.addEventListener(
+    "pointermove",
+    function(event) {
+        if (
+            !mapDragState ||
+            event.pointerId !== mapDragState.pointerId
+        ) {
+            return;
+        }
+
+        const position =
+            getMapPointerPosition(event);
+
+        if (!position) {
+            return;
+        }
+
+        const deltaX =
+            position.x - mapDragState.startX;
+        const deltaY =
+            position.y - mapDragState.startY;
+
+        // require movement above threshold to start dragging; avoid accidental dragging
+        if (
+            !mapDragState.moved &&
+            Math.hypot(deltaX, deltaY) < 4
+        ) {
+            return;
+        }
+
+        mapDragState.moved = true;
+
+        if (!parkingMapSvg.hasPointerCapture(event.pointerId)) {
+            parkingMapSvg.setPointerCapture(
+                event.pointerId
+            );
+        }
+        mapViewport.classList.add(
+            "is-dragging"
+        );
+
+        mapPanX =
+            mapDragState.startPanX + deltaX;
+        mapPanY =
+            mapDragState.startPanY + deltaY;
+
+        applyMapTransform();
+    }
+);
+
+
+function endMapDragging(event) {
+    if (
+        !mapDragState ||
+        event.pointerId !== mapDragState.pointerId
+    ) {
+        return;
+    }
+
+    const wasDragged =
+        mapDragState.moved;
+    
+    mapDragState = null;
+
+    mapViewport.classList.remove(
+        "is-dragging"
+    );
+
+    if (wasDragged) {
+        suppressNextMapClick = true;
+        window.setTimeout(function() {
+            suppressNextMapClick = false;
+        }, 0);
+    }
+
+    if (
+        parkingMapSvg.hasPointerCapture(event.pointerId)
+    ) {
+        parkingMapSvg.releasePointerCapture(
+            event.pointerId
+        );
+    }
+}
+
+parkingMapSvg.addEventListener(
+    "pointerup",
+    endMapDragging
+);
+
+parkingMapSvg.addEventListener(
+    "pointercancel",
+    endMapDragging
+);
+
+// end click on marker doesn't trigger map click event
+parkingMapSvg.addEventListener(
+    "click",
+    function(event) {
+        if (suppressNextMapClick) {
+            event.preventDefault();
+            event.stopPropagation();
+            suppressNextMapClick = false;
+        }
+    },
+    true
+);
 
 
 function renderParkingMarkers() {
@@ -757,8 +1032,10 @@ homeForm.addEventListener("submit", function(event) {
 
     lotInfoPanel.hidden = true;
 
-    renderParkingMarkers();
+    mapViewport.classList.remove("has-open-panel");
 
+    resetMapZoom();
+    renderParkingMarkers();
 
     updateCurrentView("parking-map");
 
@@ -826,7 +1103,7 @@ function showHome() {
 mapBackButton.addEventListener(
     "click",
     function() {
-        
+
         if (
             appState.currentView === "set-parking-time"
         ) {
