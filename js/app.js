@@ -112,11 +112,6 @@ const chooseLotButton =
 const compareLotsButton =
     document.getElementById("compare-lots-button");
 
-
-/* Comparison prompt elements
-// Lot of variables... sorry. But - I think they will let us remember which lot is the original selection
-// and which lot is being compared against it
-*/
 const comparisonPrompt =
     document.getElementById("comparison-prompt");
 const comparisonPromptText =
@@ -124,7 +119,6 @@ const comparisonPromptText =
 const cancelComparisonButton =
     document.getElementById("cancel-comparison-button");
 
-// Comparison information panel elements
 const comparisonLotInfoPanel =
     document.getElementById("comparison-lot-info-panel");
 const comparisonLotBadge =
@@ -1638,6 +1632,53 @@ applyWalletCredits.addEventListener(
     }
 );
 
+// Post participant-feedback improvement 1:
+// Clicking on the time field opens the browser's native time picker, if available
+
+function openParkingTimePicker() {
+
+    if (parkingEndTime.disabled) {
+        return;
+    }
+    // Use the browser's native time picker
+    if (typeof parkingEndTime.showPicker === "function") {
+        try {
+            parkingEndTime.showPicker();
+
+        } catch (error) {
+            console.error(
+                "Unable to open the parking time picker:",
+                error
+            );
+        }
+    }
+}
+
+parkingEndTime.addEventListener(
+    "click",
+    openParkingTimePicker
+);
+
+parkingEndTime.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key === "Tab" || event.key === "Escape") {
+            return;
+        }
+
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openParkingTimePicker();
+            return;
+        }
+
+        // Prevent direct editing of hour/minute/AM-PM segments.
+        event.preventDefault();
+    }
+);
+
+
 parkingEndTime.addEventListener(
     "input",
     updateParkingQuote
@@ -1648,9 +1689,6 @@ parkingEndTime.addEventListener(
     updateParkingQuote
 );
 
-
-// TODO: Do we need to implement a Discount Code feature?
-// Temporary: show message - not available in this demo
 applyDiscountButton.addEventListener(
     "click",
     function() {
