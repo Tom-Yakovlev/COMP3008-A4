@@ -274,13 +274,13 @@ select:focus-visible {
 }
 
 .marker-dot {
-    fill: white;
-    stroke: #222222;
+    fill: #80ADAE;
+    stroke: #456F70;
     stroke-width: 5;
 }
 
 .marker-label {
-    fill: #111111;
+    fill: #ffffff;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 32px;
     font-weight: 700;
@@ -297,6 +297,25 @@ select:focus-visible {
 
 .parking-marker.is-selected .marker-label {
     fill: white;
+}
+
+.parking-marker.is-closed {
+    cursor: not-allowed;
+}
+
+.parking-marker.is-closed .marker-dot {
+    fill: #B8B8B8;
+    stroke: #777777;
+    stroke-width: 5;
+}
+
+.parking-marker.is-closed .marker-label {
+    fill: #333333;
+}
+
+.parking-marker.is-closed:focus .marker-dot {
+    stroke: #1769AA;
+    stroke-width: 10;
 }
 
 /* Keyboard focus */
@@ -953,6 +972,62 @@ select:focus-visible {
     width: 65px;
     font-size: 13px;
     font-weight: 700;
+}
+
+.map-legend {
+    position: absolute;
+    top: 14px;
+
+    right: 85px;
+
+    z-index: 2;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+
+    padding: 6px 8px;
+
+    border: 1px solid #AAAAAA;
+    border-radius: 9px;
+
+    background-color: rgba(255, 255, 255, 0.96);
+
+    color: #222222;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.1;
+
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+
+    white-space: nowrap;
+}
+
+.map-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.map-legend-swatch {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+
+    border: 1px solid;
+    border-radius: 50%;
+}
+
+.map-legend-open {
+    background-color: #80ADAE;
+    border-color: #456F70;
+}
+
+.map-legend-closed {
+    background-color: #B8B8B8;
+    border-color: #777777;
 }
 
 /* map dragging */

@@ -23,6 +23,7 @@ import {
 
 import {
     getOttawaNow,
+    getVisitorAvailability,
     timeToMinutes,
     formatTime,
     formatCurrency,
@@ -539,21 +540,37 @@ parkingMapSvg.addEventListener(
 );
 
 
+
 function renderParkingMarkers() {
     parkingMarkersGroup.replaceChildren();
 
+    const currentTime = getOttawaNow();
+
     parkingLots.forEach(lot => {
+
+        const availability = getVisitorAvailability(lot, currentTime);
+        const isOpen = availability.isOpen;
+
+        const statusDescription = isOpen
+            ? "Open for visitor parking."
+            : availability.message || "Closed for visitor parking.";
+
         const marker = createSvgElement("g", {
-            class: "parking-marker",
+            class: isOpen
+                ? "parking-marker"
+                : "parking-marker is-closed",
+
             role: "button",
             tabindex: "0",
-            "aria-label": `Select parking lot ${lot.id}`,
+
+            "aria-label":
+                `Parking lot ${lot.id}. ${statusDescription}`,
+
+            "aria-disabled": String(!isOpen),
             "aria-pressed": "false",
             "data-lot-id": lot.id
         });
 
-
-        // Larger invisible clickable area
         const hitArea = createSvgElement("circle", {
             cx: lot.x,
             cy: lot.y,
@@ -561,7 +578,6 @@ function renderParkingMarkers() {
             class: "marker-hit"
         });
 
-        // Visible white circular marker
         const circle = createSvgElement("circle", {
             cx: lot.x,
             cy: lot.y,
@@ -571,7 +587,6 @@ function renderParkingMarkers() {
 
         // Parking lot label
         const label = createSvgElement("text", {
-
             x: lot.x,
             y: lot.y,
             class: "marker-label"
@@ -581,16 +596,28 @@ function renderParkingMarkers() {
 
         marker.append(hitArea, circle, label);
 
-        marker.addEventListener("click", function() {
+        marker.addEventListener("click", function(event) {
+
+            if (!isOpen) {
+                event.preventDefault();
+                event.stopPropagation();
+                return;
+            }
+
             selectParkingLot(lot.id, marker);
         });
 
         marker.addEventListener("keydown", function(event) {
+
             if (
                 event.key === "Enter" ||
                 event.key === " "
             ) {
                 event.preventDefault();
+
+                if (!isOpen) {
+                    return;
+                }
 
                 selectParkingLot(lot.id, marker);
             }
@@ -599,7 +626,6 @@ function renderParkingMarkers() {
         parkingMarkersGroup.appendChild(marker);
     });
 }
-
 
 // One function to rule them all, and in the darkness - bind them!!! >:D
 // populates EITHER parking lot information panel; original and the comparrison.
@@ -755,9 +781,8 @@ function startLotComparison(baseLotId = appState.selectedParkingLotId) {
 
     lastSelectedMarker = getParkingMarker(baseLot.id);
 
-    const firstAlternativeMarker = Array.from(
-        parkingMarkersGroup.querySelectorAll(".parking-marker")
-    ).find(marker => marker.dataset.lotId !== baseLot.id);
+    const firstAlternativeMarker = Array.from(parkingMarkersGroup.querySelectorAll(".parking-marker")).find(marker =>
+        marker.dataset.lotId !== baseLot.id && !marker.classList.contains("is-closed"));
 
     if (firstAlternativeMarker) {
         firstAlternativeMarker.focus();
@@ -766,9 +791,17 @@ function startLotComparison(baseLotId = appState.selectedParkingLotId) {
 
 
 function selectParkingLot(lotId, marker) {
+
     const selectedLot = getParkingLot(lotId);
 
     if (!selectedLot) {
+        return;
+    }
+
+    // recheck availability in case the lot's parking hours have changed since the map markers were rendered
+    if (!getVisitorAvailability(selectedLot).isOpen) {
+        renderParkingMarkers();
+        updateParkingMarkerSelection();
         return;
     }
 
@@ -1368,7 +1401,9 @@ homeForm.addEventListener("submit", function(event) {
     );
 
     const firstMarker =
-        parkingMarkersGroup.querySelector(".parking-marker");
+    parkingMarkersGroup.querySelector(
+        ".parking-marker:not(.is-closed)"
+    );
 
     if (firstMarker) {
         firstMarker.focus();
@@ -1632,7 +1667,7 @@ applyWalletCredits.addEventListener(
     }
 );
 
-// Post participant-feedback improvement 1:
+// Post-participant-feedback improvement 1:
 // Clicking on the time field opens the browser's native time picker, if available
 
 function openParkingTimePicker() {
