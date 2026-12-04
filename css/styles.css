@@ -605,7 +605,8 @@ select:focus-visible {
 
 .time-duration-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    /* auto removed since duration is now below time picker  */
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: 16px;
 }
@@ -634,15 +635,20 @@ select:focus-visible {
 
 .duration-display {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 110px;
-    padding-top: 7px;
-    font-size: 14px;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 16px;
+    background-color: #F5F5F5;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
 }
 
 .duration-display strong {
-    font-weight: 500;
+    font-size:18px;
+    font-weight: 700;
 }
 
 .field-error {
