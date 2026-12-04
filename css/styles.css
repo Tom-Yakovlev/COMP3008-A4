@@ -642,12 +642,12 @@ select:focus-visible {
     margin-bottom: 16px;
     background-color: #F5F5F5;
     border-radius: 8px;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
 }
 
 .duration-display strong {
-    font-size:18px;
+    font-size:16px;
     font-weight: 700;
 }
 
